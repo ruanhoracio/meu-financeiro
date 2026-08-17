@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import type { Lancamento, Categoria } from '@/lib/database.types'
 
-const COLORS = ['#D97706','#F59E0B','#EC4899','#EF4444','#F97316','#FBBF24','#10B981','#06B6D4','#3B82F6','#6366F1','#8B5CF6','#14B8A6']
+const COLORS = ['#0A1F3B','#1E3A5F','#335379','#5E7B9E','#93A8C2','#B85C5C','#A14848','#1F8A5B','#3FA37A','#6B7A99','#8C7B9E','#C4CFDD']
 
 const MESES_NOMES = [
   '', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',

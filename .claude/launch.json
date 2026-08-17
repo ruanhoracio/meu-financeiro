@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "/private/tmp/claude-501/-Volumes-SSD-Ruan-IA-Antigravity-meu-financeiro/fb99d195-c47d-41a8-b966-ff48d6a741cc/scratchpad/dev.sh",
+      "runtimeArgs": [],
+      "port": 3000
+    }
+  ]
+}

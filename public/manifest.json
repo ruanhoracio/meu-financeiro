@@ -1,11 +1,11 @@
 {
-  "name": "NovaCash",
-  "short_name": "NovaCash",
+  "name": "meufinanceiro",
+  "short_name": "meufinanceiro",
   "description": "Controle financeiro inteligente",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#171717",
-  "theme_color": "#F59E0B",
+  "background_color": "#02162A",
+  "theme_color": "#0A1F3B",
   "orientation": "portrait",
   "lang": "pt-BR",
   "icons": [

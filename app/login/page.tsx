@@ -48,7 +48,7 @@ export default function LoginPage() {
       <div className="login-left">
         <div className="login-brand">
           <div className="login-brand-icon">💰</div>
-          <h1 className="login-brand-name">Meu <span>Financeiro</span></h1>
+          <h1 className="login-brand-name">meu<span>financeiro</span></h1>
         </div>
         <div className="login-taglines">
           <div className="login-feature"><div className="feature-dot" /><span>Controle financeiro seguro do casal</span></div>
@@ -74,7 +74,7 @@ export default function LoginPage() {
               onClick={() => openPasswordModal('eu')}
               className="login-profile-btn"
             >
-              <span className="login-profile-avatar" style={{ background: 'linear-gradient(135deg, #D97706, #F59E0B)' }}>
+              <span className="login-profile-avatar" style={{ background: 'linear-gradient(135deg, #0A1F3B, #2A4A6E)' }}>
                 👤
               </span>
               <div className="login-profile-info">
@@ -89,7 +89,7 @@ export default function LoginPage() {
               onClick={() => openPasswordModal('esposa')}
               className="login-profile-btn"
             >
-              <span className="login-profile-avatar" style={{ background: 'linear-gradient(135deg, #EC4899, #F472B6)' }}>
+              <span className="login-profile-avatar" style={{ background: 'linear-gradient(135deg, #B85C5C, #D98585)' }}>
                 👩
               </span>
               <div className="login-profile-info">
@@ -129,7 +129,7 @@ export default function LoginPage() {
               <div
                 style={{
                   width: 56, height: 56, borderRadius: '50%', margin: '0 auto 0.75rem auto',
-                  background: selectedDono === 'eu' ? 'linear-gradient(135deg, #D97706, #F59E0B)' : 'linear-gradient(135deg, #EC4899, #F472B6)',
+                  background: selectedDono === 'eu' ? 'linear-gradient(135deg, #0A1F3B, #2A4A6E)' : 'linear-gradient(135deg, #B85C5C, #D98585)',
                   display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: 24
                 }}
               >
@@ -145,7 +145,7 @@ export default function LoginPage() {
 
             {error && (
               <div style={{
-                background: '#FEE2E2', color: '#DC2626',
+                background: 'rgba(184,58,58,0.10)', color: '#B83A3A',
                 padding: '0.6rem 0.85rem', borderRadius: 12,
                 fontSize: '0.8rem', fontWeight: 600,
                 marginBottom: '1rem', textAlign: 'center',

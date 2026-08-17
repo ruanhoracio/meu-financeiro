@@ -150,13 +150,13 @@ export default function FreelasPage() {
           <div className="summary-card-label">Total em freelas</div>
           <div className="summary-card-value">{formatCurrency(totalFreelas)}</div>
         </div>
-        <div className="summary-card" style={{ '--card-accent': '#16A34A' } as React.CSSProperties}>
+        <div className="summary-card" style={{ '--card-accent': '#1F8A5B' } as React.CSSProperties}>
           <div className="summary-card-label">Recebido</div>
           <div className="summary-card-value" style={{ color: '#16A34A' }}>{formatCurrency(totalRecebido)}</div>
         </div>
-        <div className="summary-card" style={{ '--card-accent': '#F59E0B' } as React.CSSProperties}>
+        <div className="summary-card" style={{ '--card-accent': '#B85C5C' } as React.CSSProperties}>
           <div className="summary-card-label">A receber</div>
-          <div className="summary-card-value" style={{ color: totalPendente > 0 ? '#F59E0B' : 'var(--color-text)' }}>{formatCurrency(totalPendente)}</div>
+          <div className="summary-card-value" style={{ color: totalPendente > 0 ? '#B85C5C' : 'var(--color-text)' }}>{formatCurrency(totalPendente)}</div>
         </div>
       </div>
 

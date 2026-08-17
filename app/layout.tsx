@@ -7,9 +7,9 @@ import { MonthProvider } from '@/contexts/MonthContext'
 import SplashWrapper from '@/components/SplashWrapper'
 
 export const metadata: Metadata = {
-  title: 'NovaCash',
-  description: 'NovaCash — Controle financeiro inteligente. Gerencie gastos, metas e extratos em um só lugar.',
-  keywords: 'finanças pessoais, controle financeiro, orçamento, gastos, metas, NovaCash',
+  title: 'meufinanceiro',
+  description: 'meufinanceiro — Controle financeiro inteligente. Gerencie gastos, metas e extratos em um só lugar.',
+  keywords: 'finanças pessoais, controle financeiro, orçamento, gastos, metas, meufinanceiro',
   icons: {
     icon: '/logo.svg',
     apple: '/icons/icon-180x180.png',
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'NovaCash',
+    title: 'meufinanceiro',
   },
 }
 

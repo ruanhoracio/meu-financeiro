@@ -361,7 +361,7 @@ export default function PerfilPage() {
           </div>
 
           {errorSenha && (
-            <div style={{ color: '#DC2626', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+            <div style={{ color: '#B83A3A', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
               ⚠️ {errorSenha}
             </div>
           )}

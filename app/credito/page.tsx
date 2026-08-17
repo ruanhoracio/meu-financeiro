@@ -153,7 +153,7 @@ export default function CreditoPage() {
             <div key={dono} className="card" style={{ padding: 0, overflow: 'hidden' }}>
               <div style={{
                 padding: '1rem 1.25rem',
-                background: dono === 'eu' ? 'var(--color-primary)' : '#EC4899',
+                background: dono === 'eu' ? 'var(--color-primary)' : '#B85C5C',
                 color: 'white',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               }}>

@@ -8,7 +8,7 @@ import { Plus, Pencil, Trash2 } from 'lucide-react'
 import type { Categoria } from '@/lib/database.types'
 
 const ICONES = ['📦','📈','🏠','🛒','🍔','🚗','💊','📺','📱','💡','📚','🎭','👗','🏡','🐾','✈️','🎮','💰','🏋️','🎁','💄','💳']
-const CORES = ['#D97706','#10B981','#EF4444','#F59E0B','#3B82F6','#EC4899','#06B6D4','#8B5CF6','#F97316','#6366F1','#14B8A6','#84CC16','#F43F5E','#FBBF24','#FB923C']
+const CORES = ['#0A1F3B','#1E3A5F','#335379','#5E7B9E','#93A8C2','#C4CFDD','#1F8A5B','#3FA37A','#B85C5C','#A14848','#6B7A99','#8C7B9E','#2A4A6E','#475467','#98A2B3']
 
 export default function CategoriasPage() {
   const { user, loading } = useAuth()
@@ -16,7 +16,7 @@ export default function CategoriasPage() {
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [showModal, setShowModal] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [form, setForm] = useState({ nome: '', icone: '📦', cor: '#D97706', keywords: '' })
+  const [form, setForm] = useState({ nome: '', icone: '📦', cor: '#0A1F3B', keywords: '' })
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<{ msg: string; type: string } | null>(null)
 
@@ -34,13 +34,13 @@ export default function CategoriasPage() {
   }
 
   function openNew() {
-    setForm({ nome: '', icone: '📦', cor: '#D97706', keywords: '' })
+    setForm({ nome: '', icone: '📦', cor: '#0A1F3B', keywords: '' })
     setEditingId(null)
     setShowModal(true)
   }
 
   function openEdit(c: Categoria) {
-    setForm({ nome: c.nome, icone: c.icone || '📦', cor: c.cor || '#D97706', keywords: (c.keywords || []).join(', ') })
+    setForm({ nome: c.nome, icone: c.icone || '📦', cor: c.cor || '#0A1F3B', keywords: (c.keywords || []).join(', ') })
     setEditingId(c.id)
     setShowModal(true)
   }

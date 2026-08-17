@@ -85,13 +85,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`}>
 <div className="sidebar-logo">
-          <div className="sidebar-logo-novacash">
-            <div className="novacash-icon-wrap">
-              <div className="novacash-icon-inner">
-                <span style={{ fontSize: 16, fontWeight: 800, lineHeight: 1 }}>$</span>
+          <div className="sidebar-logo-brand">
+            <div className="brand-icon-wrap">
+              <div className="brand-icon-inner">
+                <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1 }}>mf</span>
               </div>
             </div>
-            <span className="novacash-text">novacash</span>
+            <span className="brand-text">meu<b>financeiro</b></span>
           </div>
           <button
             className="btn btn-ghost btn-icon sidebar-close-btn"
