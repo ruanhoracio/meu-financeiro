@@ -1,16 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0A1F3B"/>
-      <stop offset="100%" stop-color="#02162A"/>
-    </linearGradient>
-    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
-      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5E7B9E"/>
+      <stop offset="100%" stop-color="#335379"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#sheen)"/>
-  <text x="264" y="322" font-family="Geist, Helvetica, Arial, sans-serif" font-size="188"
-        font-weight="600" fill="#FFFFFF" text-anchor="middle" letter-spacing="-6">mf</text>
+  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
+  <rect x="20" y="20" width="80" height="80" rx="18" fill="#02162A" transform="rotate(-8 60 60)"/>
+  <text x="60" y="77" font-family="Geist, system-ui, sans-serif" font-size="58" font-weight="700" fill="#A7BEDD" text-anchor="middle">$</text>
 </svg>
