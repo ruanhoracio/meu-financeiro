@@ -86,12 +86,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`}>
 <div className="sidebar-logo">
           <div className="sidebar-logo-brand">
-            <div className="brand-icon-wrap">
-              <div className="brand-icon-inner">
-                <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1 }}>mf</span>
-              </div>
-            </div>
-            <span className="brand-text">meu<b>financeiro</b></span>
+            <span className="brand-text">meu<span>financeiro</span></span>
           </div>
           <button
             className="btn btn-ghost btn-icon sidebar-close-btn"

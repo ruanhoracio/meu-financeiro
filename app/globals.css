@@ -277,40 +277,21 @@ body {
   flex: 1;
 }
 
-.brand-icon-wrap {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--navy) 0%, var(--blue) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: var(--shadow-sm);
-}
-
-.brand-icon-inner {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--white);
-  font-family: var(--font-mono);
-}
-
 .brand-text {
-  font-size: 1.05rem;
+  font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: var(--ls-tighter);
   color: var(--color-text);
+  line-height: 1;
 }
 
-.brand-text b {
-  font-weight: 700;
+.brand-text span {
+  font-weight: 300;
+  color: var(--gray-500);
 }
 
-[data-theme="dark"] .brand-icon-wrap {
-  background: linear-gradient(135deg, #2A4A6E 0%, #0A1F3B 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+[data-theme="dark"] .brand-text span {
+  color: #93A8C2;
 }
 
 .sidebar-nav {

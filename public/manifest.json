@@ -1,6 +1,6 @@
 {
-  "name": "meufinanceiro",
-  "short_name": "meufinanceiro",
+  "name": "meu financeiro",
+  "short_name": "meu financeiro",
   "description": "Controle financeiro inteligente",
   "start_url": "/",
   "display": "standalone",
