@@ -268,8 +268,8 @@ export default function DashboardPage() {
             ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.03))'
             : 'linear-gradient(135deg, var(--color-primary-muted), var(--color-bg-card))',
           border: `1.5px solid ${economizou ? 'rgba(16, 185, 129, 0.3)' : diffTotal > 0 ? 'rgba(239, 68, 68, 0.3)' : 'var(--color-primary-muted)'}`,
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.04)',
-          borderRadius: 20,
+          boxShadow: 'var(--shadow-md)',
+          borderRadius: 'var(--radius-lg)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
@@ -277,14 +277,14 @@ export default function DashboardPage() {
             style={{
               width: 48,
               height: 48,
-              borderRadius: 16,
+              borderRadius: 'var(--radius-lg)',
               background: economizou ? '#10B981' : diffTotal > 0 ? '#EF4444' : 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               color: 'white',
               flexShrink: 0,
-              boxShadow: '0 4px 14px rgba(0, 0, 0, 0.15)'
+              boxShadow: 'var(--shadow-sm)'
             }}
           >
             {economizou ? <PartyPopper size={26} /> : diffTotal > 0 ? <AlertTriangle size={26} /> : <Lightbulb size={26} />}
@@ -292,7 +292,7 @@ export default function DashboardPage() {
 
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--color-text)' }}>
+              <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--color-text)' }}>
                 {economizou
                   ? `🎉 Ótima notícia! Você diminuiu suas contas em ${mask(formatCurrency(Math.abs(diffTotal)))}!`
                   : diffTotal > 0
@@ -304,7 +304,7 @@ export default function DashboardPage() {
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   padding: '0.2rem 0.6rem',
-                  borderRadius: 12,
+                  borderRadius: 'var(--radius-md)',
                   background: economizou ? 'rgba(16, 185, 129, 0.2)' : diffTotal > 0 ? 'rgba(239, 68, 68, 0.2)' : 'var(--color-primary-muted)',
                   color: economizou ? '#10B981' : diffTotal > 0 ? '#EF4444' : 'var(--color-primary)',
                   display: 'inline-flex',
@@ -340,7 +340,7 @@ export default function DashboardPage() {
       <div className="card card-p" style={{ marginBottom: '1.25rem', background: 'linear-gradient(135deg, var(--color-bg-card), var(--color-primary-muted))', border: '1.5px solid var(--color-primary-muted)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: 44, height: 44, borderRadius: 14, background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+            <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
               <DollarSign size={24} />
             </div>
             <div>
@@ -349,7 +349,7 @@ export default function DashboardPage() {
               </div>
               {!editingRenda ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-text)' }}>
+                  <span style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-text)' }}>
                     {renda > 0 ? mask(formatCurrency(renda)) : 'Não definido'}
                   </span>
                   <button
@@ -389,7 +389,7 @@ export default function DashboardPage() {
             <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
               {sobraAtual >= 0 ? '💰 Sobra Estimada' : '🚨 Orçamento Excedido'}
             </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: sobraAtual >= 0 ? 'var(--color-status-pago)' : 'var(--color-status-aguardando)' }}>
+            <div style={{ fontSize: '1.5rem', fontWeight: 600, color: sobraAtual >= 0 ? 'var(--color-status-pago)' : 'var(--color-status-aguardando)' }}>
               {renda > 0 ? mask(formatCurrency(sobraAtual)) : '—'}
             </div>
           </div>
@@ -420,11 +420,11 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Gastos {MESES_NOMES[mes]}</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-primary)', marginTop: '0.25rem' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-primary)', marginTop: '0.25rem' }}>
                 {mask(formatCurrency(totalAtual))}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-primary-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-primary-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Wallet size={18} color="var(--color-primary)" />
             </div>
           </div>
@@ -438,11 +438,11 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Já Quitado</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-status-pago)', marginTop: '0.25rem' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-status-pago)', marginTop: '0.25rem' }}>
                 {mask(formatCurrency(totalPagoAtual))}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-status-pago-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-status-pago-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <CheckCircle size={18} color="var(--color-status-pago)" />
             </div>
           </div>
@@ -455,11 +455,11 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>A Pagar (Pendente)</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-status-aguardando)', marginTop: '0.25rem' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-status-aguardando)', marginTop: '0.25rem' }}>
                 {mask(formatCurrency(totalAguardandoAtual))}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-status-aguardando-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-status-aguardando-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Clock size={18} color="var(--color-status-aguardando)" />
             </div>
           </div>
@@ -470,11 +470,11 @@ export default function DashboardPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Mês Anterior ({MESES_NOMES[prevMes]})</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
                 {mask(formatCurrency(totalAnterior))}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <BarChart3 size={18} color="var(--color-text-secondary)" />
             </div>
           </div>
@@ -508,7 +508,7 @@ export default function DashboardPage() {
                   contentStyle={{
                     background: 'var(--color-bg-card)',
                     border: '1px solid var(--color-border)',
-                    borderRadius: 8,
+                    borderRadius: 'var(--radius-sm)',
                     fontSize: '0.8rem',
                     color: 'var(--color-text)',
                   }}
@@ -534,7 +534,7 @@ export default function DashboardPage() {
                 contentStyle={{
                   background: 'var(--color-bg-card)',
                   border: '1px solid var(--color-border)',
-                  borderRadius: 8,
+                  borderRadius: 'var(--radius-sm)',
                   fontSize: '0.8rem',
                   color: 'var(--color-text)',
                 }}
@@ -609,7 +609,7 @@ export default function DashboardPage() {
                             fontSize: '0.75rem',
                             fontWeight: 700,
                             padding: '0.2rem 0.5rem',
-                            borderRadius: 10,
+                            borderRadius: 'var(--radius-sm)',
                             background: catEconomizou ? 'rgba(16, 185, 129, 0.15)' : catAumentou ? 'rgba(239, 68, 68, 0.15)' : 'var(--color-border)',
                             color: catEconomizou ? '#10B981' : catAumentou ? '#EF4444' : 'var(--color-text-muted)',
                           }}

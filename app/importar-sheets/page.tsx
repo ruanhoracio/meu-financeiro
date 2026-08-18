@@ -412,19 +412,19 @@ export default function ImportarSheetsPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Contas Lidas</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-primary)' }}>{rows.length}</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--color-primary)' }}>{rows.length}</div>
             </div>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Categorizadas</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-status-pago)' }}>{rows.length - pendentes}</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--color-status-pago)' }}>{rows.length - pendentes}</div>
             </div>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Sem categoria</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: pendentes > 0 ? 'var(--color-status-aguardando)' : 'var(--color-status-pago)' }}>{pendentes}</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 600, color: pendentes > 0 ? 'var(--color-status-aguardando)' : 'var(--color-status-pago)' }}>{pendentes}</div>
             </div>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Total</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text)' }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text)' }}>
                 {mask(formatCurrency(rows.reduce((s, r) => s + r.valor, 0)))}
               </div>
             </div>

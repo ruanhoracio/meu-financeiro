@@ -119,8 +119,8 @@ export default function LoginPage() {
           <div
             className="card"
             style={{
-              width: '100%', maxWidth: 400, padding: '1.75rem', borderRadius: 24,
-              boxShadow: '0 20px 40px rgba(0,0,0,0.3)', background: 'var(--color-bg-card)',
+              width: '100%', maxWidth: 400, padding: '1.75rem', borderRadius: 'var(--radius-xl)',
+              boxShadow: 'var(--shadow-xl)', background: 'var(--color-bg-card)',
               border: '1px solid var(--color-border)', animation: 'fadeIn 0.2s ease-out'
             }}
             onClick={e => e.stopPropagation()}
@@ -135,7 +135,7 @@ export default function LoginPage() {
               >
                 {selectedDono === 'eu' ? '👤' : '👩'}
               </div>
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, color: 'var(--color-text)' }}>
+              <h3 style={{ fontSize: '1.2rem', fontWeight: 600, margin: 0, color: 'var(--color-text)' }}>
                 Digite a senha do {selectedDono === 'eu' ? 'Ruan' : 'Karol'}
               </h3>
               <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
@@ -146,7 +146,7 @@ export default function LoginPage() {
             {error && (
               <div style={{
                 background: 'rgba(184,58,58,0.10)', color: '#B83A3A',
-                padding: '0.6rem 0.85rem', borderRadius: 12,
+                padding: '0.6rem 0.85rem', borderRadius: 'var(--radius-md)',
                 fontSize: '0.8rem', fontWeight: 600,
                 marginBottom: '1rem', textAlign: 'center',
               }}>

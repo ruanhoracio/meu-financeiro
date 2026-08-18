@@ -144,7 +144,7 @@ export default function ImportarExtratoPage() {
           onDrop={onDrop}
           onClick={() => document.getElementById('file-input-extrato')?.click()}
           id="dropzone-upload-nubank"
-          style={{ cursor: 'pointer', padding: '3rem', border: '2px dashed var(--color-primary)', borderRadius: 20, textAlign: 'center', background: 'var(--color-bg-card)' }}
+          style={{ cursor: 'pointer', padding: '3rem', border: '2px dashed var(--color-primary)', borderRadius: 'var(--radius-lg)', textAlign: 'center', background: 'var(--color-bg-card)' }}
         >
           <input
             id="file-input-extrato"
@@ -157,7 +157,7 @@ export default function ImportarExtratoPage() {
             }}
           />
           <Upload size={48} style={{ margin: '0 auto 1rem', color: 'var(--color-primary)' }} />
-          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text)', marginBottom: '0.5rem' }}>
+          <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text)', marginBottom: '0.5rem' }}>
             Arraste a fatura / extrato CSV aqui
           </div>
           <div style={{ color: 'var(--color-text-muted)', fontSize: '0.875rem', marginBottom: '1.25rem' }}>
@@ -175,19 +175,19 @@ export default function ImportarExtratoPage() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Compras lidas</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-primary)' }}>{rows.length}</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--color-primary)' }}>{rows.length}</div>
             </div>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Categorizadas</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-status-pago)' }}>{rows.length - pendentes}</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--color-status-pago)' }}>{rows.length - pendentes}</div>
             </div>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Para categorizar</div>
-              <div style={{ fontSize: '1.75rem', fontWeight: 800, color: pendentes > 0 ? 'var(--color-status-aguardando)' : 'var(--color-status-pago)' }}>{pendentes}</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 600, color: pendentes > 0 ? 'var(--color-status-aguardando)' : 'var(--color-status-pago)' }}>{pendentes}</div>
             </div>
             <div className="card card-p" style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Total Fatura</div>
-              <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text)' }}>
+              <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text)' }}>
                 {mask(formatCurrency(rows.reduce((s, r) => s + r.valor, 0)))}
               </div>
             </div>
@@ -197,7 +197,7 @@ export default function ImportarExtratoPage() {
             <div style={{
               background: 'var(--color-status-aguardando-bg)',
               border: '1px solid var(--color-status-aguardando)',
-              borderRadius: 12, padding: '0.75rem 1rem', marginBottom: '1rem',
+              borderRadius: 'var(--radius-md)', padding: '0.75rem 1rem', marginBottom: '1rem',
               display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.875rem',
               color: 'var(--color-status-aguardando-text)', fontWeight: 500,
             }}>
@@ -289,17 +289,17 @@ export default function ImportarExtratoPage() {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '1rem', marginBottom: '1.25rem' }}>
                 <div className="card card-p" style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Total Gasto</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-text)' }}>
+                  <div style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--color-text)' }}>
                     {mask(formatCurrency(rows.reduce((s, r) => s + r.valor, 0)))}
                   </div>
                 </div>
                 <div className="card card-p" style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Compras</div>
-                  <div style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-primary)' }}>{rows.length}</div>
+                  <div style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--color-primary)' }}>{rows.length}</div>
                 </div>
                 <div className="card card-p" style={{ textAlign: 'center' }}>
                   <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Ticket Médio</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-text)' }}>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-text)' }}>
                     {mask(formatCurrency(rows.reduce((s, r) => s + r.valor, 0) / rows.length || 0))}
                   </div>
                 </div>

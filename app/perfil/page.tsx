@@ -246,7 +246,7 @@ export default function PerfilPage() {
                 background: 'linear-gradient(135deg, var(--color-primary), var(--color-primary-hover))',
                 borderRadius: '50%',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: 'white', fontWeight: 800, fontSize: '1.5rem',
+                color: 'white', fontWeight: 600, fontSize: '1.5rem',
               }}>
                 {nome?.[0]?.toUpperCase() || 'U'}
               </div>

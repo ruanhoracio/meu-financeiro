@@ -80,7 +80,7 @@ export default function HistoricoPage() {
           <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
             {formatMonth(prevMes, prevAno)}
           </div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-text)' }}>
+          <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-text)' }}>
             {mask(formatCurrency(totalAnterior))}
           </div>
         </div>
@@ -95,7 +95,7 @@ export default function HistoricoPage() {
           </div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
             {diff > 0 ? <TrendingUp size={24} color="#EF4444" /> : diff < 0 ? <TrendingDown size={24} color="#22C55E" /> : <Minus size={24} color="#9CA3AF" />}
-            <span style={{ fontSize: '1.75rem', fontWeight: 800, color: diff > 0 ? '#EF4444' : diff < 0 ? '#22C55E' : 'var(--color-text-muted)' }}>
+            <span style={{ fontSize: '1.75rem', fontWeight: 600, color: diff > 0 ? '#EF4444' : diff < 0 ? '#22C55E' : 'var(--color-text-muted)' }}>
               {Math.abs(diff).toFixed(1)}%
             </span>
           </div>
@@ -110,7 +110,7 @@ export default function HistoricoPage() {
           <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
             {formatMonth(mes, ano)}
           </div>
-          <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--color-primary)' }}>
+          <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-primary)' }}>
             {mask(formatCurrency(totalAtual))}
           </div>
         </div>
@@ -132,7 +132,7 @@ export default function HistoricoPage() {
               return (
                 <div key={item.nome} style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.875rem' }}>
                   <div style={{
-                    width: 28, height: 28, borderRadius: 8,
+                    width: 28, height: 28, borderRadius: 'var(--radius-sm)',
                     background: `${item.cor}20`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: '1rem', flexShrink: 0

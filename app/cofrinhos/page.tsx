@@ -207,12 +207,12 @@ export default function CofrinhosPage() {
               <div key={c.id} className="cofrinho-card">
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1rem' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div style={{ width: 48, height: 48, borderRadius: 14, background: `${c.cor || '#0A1F3B'}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 'var(--radius-md)', background: `${c.cor || '#0A1F3B'}20`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>
                       {c.icone}
                     </div>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--color-text)' }}>{c.nome}</div>
-                      {concluido && <span style={{ fontSize: '0.7rem', background: 'var(--color-status-pago-bg)', color: 'var(--color-status-pago)', padding: '0.15rem 0.4rem', borderRadius: 6, fontWeight: 600 }}>✅ Meta atingida!</span>}
+                      {concluido && <span style={{ fontSize: '0.7rem', background: 'var(--color-status-pago-bg)', color: 'var(--color-status-pago)', padding: '0.15rem 0.4rem', borderRadius: 'var(--radius-sm)', fontWeight: 600 }}>✅ Meta atingida!</span>}
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '0.25rem' }}>
@@ -238,7 +238,7 @@ export default function CofrinhosPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
                   <div>
                     <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Guardado</div>
-                    <div style={{ fontSize: '1.125rem', fontWeight: 800, color: c.cor || 'var(--color-primary)' }}>{formatCurrency(c.valor_atual)}</div>
+                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: c.cor || 'var(--color-primary)' }}>{formatCurrency(c.valor_atual)}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Meta</div>
@@ -248,17 +248,17 @@ export default function CofrinhosPage() {
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginBottom: '1rem' }}>
                   {c.data_fim && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0.35rem 0.6rem', background: 'var(--color-bg)', borderRadius: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0.35rem 0.6rem', background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)' }}>
                       <Calendar size={12} />
                       até {new Date(c.data_fim).toLocaleDateString('pt-BR')}
                     </div>
                   )}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0.35rem 0.6rem', background: 'var(--color-bg)', borderRadius: 8 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0.35rem 0.6rem', background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)' }}>
                     <Clock size={12} />
                     Estimativa: {estimarTempo(c)}
                   </div>
                   {metaMensal && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', fontWeight: 700, color: c.cor || 'var(--color-primary)', padding: '0.35rem 0.6rem', background: 'var(--color-primary-muted)', borderRadius: 8 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', fontWeight: 700, color: c.cor || 'var(--color-primary)', padding: '0.35rem 0.6rem', background: 'var(--color-primary-muted)', borderRadius: 'var(--radius-sm)' }}>
                       <Target size={12} />
                       {metaMensal}
                     </div>
@@ -300,7 +300,7 @@ export default function CofrinhosPage() {
                 <label className="form-label">Ícone</label>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
                   {ICONES.map(ic => (
-                    <button key={ic} type="button" style={{ width: 40, height: 40, fontSize: '1.25rem', border: `2px solid ${icone === ic ? 'var(--color-primary)' : 'var(--color-border)'}`, borderRadius: 8, background: icone === ic ? 'var(--color-primary-muted)' : 'transparent', cursor: 'pointer' }} onClick={() => setIcone(ic)}>
+                    <button key={ic} type="button" style={{ width: 40, height: 40, fontSize: '1.25rem', border: `2px solid ${icone === ic ? 'var(--color-primary)' : 'var(--color-border)'}`, borderRadius: 'var(--radius-sm)', background: icone === ic ? 'var(--color-primary-muted)' : 'transparent', cursor: 'pointer' }} onClick={() => setIcone(ic)}>
                       {ic}
                     </button>
                   ))}
@@ -337,10 +337,10 @@ export default function CofrinhosPage() {
               <button className="btn btn-ghost btn-icon" onClick={() => setShowAporteModal(false)}>✕</button>
             </div>
             <div className="modal-body">
-              <div style={{ background: 'var(--color-primary-muted)', borderRadius: 12, padding: '1rem', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between' }}>
+              <div style={{ background: 'var(--color-primary-muted)', borderRadius: 'var(--radius-md)', padding: '1rem', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between' }}>
                 <div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: 600 }}>Guardado até agora</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--color-primary)' }}>{formatCurrency(selectedCofrinho.valor_atual)}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-primary)' }}>{formatCurrency(selectedCofrinho.valor_atual)}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>Meta total</div>

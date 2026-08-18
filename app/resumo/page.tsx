@@ -153,7 +153,7 @@ export default function ResumoPage() {
 
     <div key={4} style={slideStyle('#A14848', '#7A3535')}>
       <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>🎊</div>
-      <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'white', textAlign: 'center', lineHeight: 1.4, maxWidth: 400 }}>
+      <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'white', textAlign: 'center', lineHeight: 1.4, maxWidth: 400 }}>
         {data.frase}
       </div>
       <div style={{ marginTop: '2rem', fontSize: '0.875rem', opacity: 0.6, color: 'white' }}>
@@ -178,12 +178,12 @@ export default function ResumoPage() {
           style={{
             width: '100%',
             maxWidth: 480,
-            borderRadius: 24,
+            borderRadius: 'var(--radius-xl)',
             overflow: 'hidden',
             opacity: animating ? 0 : 1,
             transform: animating ? 'scale(0.96)' : 'scale(1)',
             transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.3)',
+            boxShadow: 'var(--shadow-xl)',
           }}
         >
           {slides[slide]}
@@ -197,7 +197,7 @@ export default function ResumoPage() {
               style={{
                 width: slide === i ? 24 : 8,
                 height: 8,
-                borderRadius: 4,
+                borderRadius: 'var(--radius-xs)',
                 background: slide === i ? 'var(--color-primary)' : 'var(--color-border)',
                 border: 'none',
                 cursor: 'pointer',

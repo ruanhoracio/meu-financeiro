@@ -370,7 +370,7 @@ export default function ContasPage() {
                         background: 'var(--color-primary-muted)',
                         color: 'var(--color-primary)',
                         padding: '0.2rem 0.5rem',
-                        borderRadius: 6,
+                        borderRadius: 'var(--radius-sm)',
                         fontSize: '0.75rem',
                         fontWeight: 600
                       }}>

@@ -98,7 +98,7 @@ export default function CategoriasPage() {
             onMouseLeave={e => (e.currentTarget.style.boxShadow = 'var(--shadow-sm)')}
           >
             <div style={{
-              width: 48, height: 48, borderRadius: 12, flexShrink: 0,
+              width: 48, height: 48, borderRadius: 'var(--radius-md)', flexShrink: 0,
               background: `${c.cor}25`,
               display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem'
             }}>
@@ -147,7 +147,7 @@ export default function CategoriasPage() {
                       style={{
                         width: 40, height: 40, fontSize: '1.25rem',
                         border: `2px solid ${form.icone === ic ? 'var(--color-primary)' : 'var(--color-border)'}`,
-                        borderRadius: 8, background: form.icone === ic ? 'var(--color-primary-muted)' : 'var(--color-bg)',
+                        borderRadius: 'var(--radius-sm)', background: form.icone === ic ? 'var(--color-primary-muted)' : 'var(--color-bg)',
                         cursor: 'pointer', transition: 'all 0.15s',
                       }}
                       onClick={() => setForm(f => ({ ...f, icone: ic }))}

@@ -160,7 +160,7 @@ export default function CreditoPage() {
                 <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <CreditCard size={18} /> {DONO_LABELS[dono]}
                 </h2>
-                <span style={{ fontSize: '1.1rem', fontWeight: 800 }}>{mask(formatCurrency(total))}</span>
+                <span style={{ fontSize: '1.1rem', fontWeight: 600 }}>{mask(formatCurrency(total))}</span>
               </div>
 
               {items.length > 0 && (
@@ -269,7 +269,7 @@ export default function CreditoPage() {
                       <tr>
                         <td style={{ fontWeight: 700 }}>{items.length} compras</td>
                         <td />
-                        <td style={{ textAlign: 'right', fontWeight: 800, fontSize: '0.95rem' }}>
+                        <td style={{ textAlign: 'right', fontWeight: 600, fontSize: '0.95rem' }}>
                           {mask(formatCurrency(total))}
                         </td>
                         <td />
