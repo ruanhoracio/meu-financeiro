@@ -5,7 +5,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useHideValues } from '@/contexts/HideValuesContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { formatCurrency, getCurrentMonth } from '@/lib/utils'
+import { formatCurrency, formatMonth } from '@/lib/utils'
+import { useMonth } from '@/contexts/MonthContext'
 import { Upload, CheckCircle, AlertCircle, Save, FileText } from 'lucide-react'
 import Papa from 'papaparse'
 import type { Categoria } from '@/lib/database.types'
@@ -34,7 +35,7 @@ export default function ImportarExtratoPage() {
   const { user, loading, currentView, setCurrentView } = useAuth()
   const { mask } = useHideValues()
   const router = useRouter()
-  const { mes, ano } = getCurrentMonth()
+  const { mes, ano } = useMonth()
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [rows, setRows] = useState<ParsedRow[]>([])
   const [dragging, setDragging] = useState(false)
@@ -132,7 +133,11 @@ export default function ImportarExtratoPage() {
       <div className="page-header">
         <div>
           <h1 className="page-title">Importar Extrato Nubank / Banco</h1>
-          <p className="page-subtitle">Upload de arquivo CSV do extrato da fatura ou conta corrente</p>
+          <p className="page-subtitle">
+            Upload de arquivo CSV do extrato da fatura ou conta corrente — as compras
+            vao para <strong style={{ color: 'var(--color-text)' }}>{formatMonth(mes, ano)}</strong>,
+            o mes selecionado no topo
+          </p>
         </div>
       </div>
 
@@ -273,7 +278,7 @@ export default function ImportarExtratoPage() {
                 disabled={saving}
               >
                 <Save size={16} />
-                {saving ? 'Importando...' : `Salvar ${rows.length} compras no Meu Financeiro`}
+                {saving ? 'Importando...' : `Salvar ${rows.length} compras em ${formatMonth(mes, ano)}`}
               </button>
             ) : null}
           </div>
