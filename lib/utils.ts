@@ -90,3 +90,48 @@ export function getTipoShortLabel(tipo: string, parcelaAtual?: number | null, pa
   }
   return ''
 }
+
+/**
+ * Cor do cofrinho/categoria ajustada para ficar legivel como texto.
+ * A cor escolhida pelo usuario pode ser escura demais no tema escuro
+ * (ou clara demais no claro), entao clareamos/escurecemos ate passar
+ * de um contraste minimo contra o fundo.
+ */
+export function corLegivel(hex: string | null | undefined, theme: string): string {
+  if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return 'var(--color-primary)'
+
+  let r = parseInt(hex.slice(1, 3), 16)
+  let g = parseInt(hex.slice(3, 5), 16)
+  let b = parseInt(hex.slice(5, 7), 16)
+
+  // luminancia relativa percebida (0 = preto, 255 = branco)
+  const lum = () => 0.299 * r + 0.587 * g + 0.114 * b
+
+  if (theme === 'dark') {
+    // clareia em direcao ao branco ate ficar visivel sobre o fundo escuro
+    while (lum() < 150) {
+      r = Math.round(r + (255 - r) * 0.25)
+      g = Math.round(g + (255 - g) * 0.25)
+      b = Math.round(b + (255 - b) * 0.25)
+    }
+  } else {
+    // escurece em direcao ao preto ate ficar visivel sobre o fundo claro
+    while (lum() > 150) {
+      r = Math.round(r * 0.8)
+      g = Math.round(g * 0.8)
+      b = Math.round(b * 0.8)
+    }
+  }
+
+  return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`
+}
+
+/**
+ * Converte uma coluna DATE ('YYYY-MM-DD') em Date no fuso local.
+ * new Date('2026-11-05') e interpretado como meia-noite UTC, o que em
+ * UTC-3 exibe 04/11 — um dia antes do prazo real.
+ */
+export function parseDataLocal(iso: string): Date {
+  const [ano, mes, dia] = iso.slice(0, 10).split('-').map(Number)
+  return new Date(ano, mes - 1, dia)
+}

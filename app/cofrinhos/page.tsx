@@ -2,20 +2,23 @@
 import { useState, useEffect } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
 import { useAuth } from '@/contexts/AuthContext'
+import { useTheme } from '@/contexts/ThemeContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { formatCurrency, getCurrentMonth } from '@/lib/utils'
+import { formatCurrency, formatMonth, corLegivel, parseDataLocal } from '@/lib/utils'
 import { Plus, Trash2, Pencil, TrendingUp, Clock, Target, Calendar } from 'lucide-react'
 import type { Cofrinho, AporteCofrinho } from '@/lib/database.types'
 
 export default function CofrinhosPage() {
   const { user, loading } = useAuth()
+  const { theme } = useTheme()
   const router = useRouter()
   const [cofrinhos, setCofrinhos] = useState<Cofrinho[]>([])
   const [showModal, setShowModal] = useState(false)
   const [showAporteModal, setShowAporteModal] = useState(false)
   const [selectedCofrinho, setSelectedCofrinho] = useState<Cofrinho | null>(null)
   const [aportes, setAportes] = useState<AporteCofrinho[]>([])
+  const [aportesPorCofrinho, setAportesPorCofrinho] = useState<Record<string, AporteCofrinho[]>>({})
   const [editId, setEditId] = useState<string | null>(null)
   const [nome, setNome] = useState('')
   const [valorAlvo, setValorAlvo] = useState('')
@@ -53,6 +56,21 @@ export default function CofrinhosPage() {
   async function loadCofrinhos() {
     const { data } = await supabase.from('cofrinhos').select('*').order('created_at')
     setCofrinhos(data || [])
+    loadTodosAportes()
+  }
+
+  // Cada card precisa dos proprios aportes para estimar o ritmo. Sem isso,
+  // todos mostravam o ritmo do ultimo cofrinho aberto no modal.
+  async function loadTodosAportes() {
+    const { data } = await supabase
+      .from('aportes_cofrinhos')
+      .select('*')
+      .order('data', { ascending: false })
+    const porCofrinho: Record<string, AporteCofrinho[]> = {}
+    for (const a of data || []) {
+      (porCofrinho[a.cofrinho_id] ||= []).push(a)
+    }
+    setAportesPorCofrinho(porCofrinho)
   }
 
   async function loadAportes(cofrinhoId: string) {
@@ -144,21 +162,29 @@ export default function CofrinhosPage() {
     setShowAporteModal(true)
   }
 
-  function calcMetaMensal(c: Cofrinho): string {
-    if (!c.data_fim) return ''
+  // Quanto ainda falta guardar, e em quantos meses. Recalculado a cada
+  // render a partir da data de hoje e do valor ja guardado, entao o valor
+  // mensal se ajusta sozinho conforme os meses passam e os aportes entram.
+  function calcPlano(c: Cofrinho) {
+    const restante = Math.max(c.valor_alvo - c.valor_atual, 0)
+    if (restante <= 0) return { restante: 0, meses: 0, porMes: 0, atrasado: false }
+    if (!c.data_fim) return { restante, meses: 0, porMes: 0, atrasado: false }
+
     const hoje = new Date()
-    const fim = new Date(c.data_fim)
-    if (fim <= hoje) return ''
-    const resto = c.valor_alvo - c.valor_atual
-    if (resto <= 0) return ''
-    const meses = Math.ceil((fim.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24 * 30.44))
-    if (meses <= 0) return ''
-    return `${formatCurrency(resto / meses)}/mês`
+    const fim = parseDataLocal(c.data_fim)
+    if (fim <= hoje) return { restante, meses: 0, porMes: 0, atrasado: true }
+
+    const meses = Math.max(
+      Math.ceil((fim.getTime() - hoje.getTime()) / (1000 * 60 * 60 * 24 * 30.44)),
+      1
+    )
+    return { restante, meses, porMes: restante / meses, atrasado: false }
   }
 
   function estimarTempo(c: Cofrinho): string {
-    if (aportes.length === 0) return '—'
-    const recentes = aportes.slice(0, 6)
+    const doCofrinho = aportesPorCofrinho[c.id] || []
+    if (doCofrinho.length === 0) return '—'
+    const recentes = doCofrinho.slice(0, 6)
     const media = recentes.reduce((s, a) => s + Number(a.valor), 0) / recentes.length
     if (media <= 0) return '—'
     const restante = c.valor_alvo - c.valor_atual
@@ -202,7 +228,9 @@ export default function CofrinhosPage() {
           {cofrinhos.map(c => {
             const pct = c.valor_alvo > 0 ? Math.min((c.valor_atual / c.valor_alvo) * 100, 100) : 0
             const concluido = c.valor_atual >= c.valor_alvo
-            const metaMensal = calcMetaMensal(c)
+            const plano = calcPlano(c)
+            const agora = new Date()
+            const corTexto = corLegivel(c.cor, theme)
             return (
               <div key={c.id} className="cofrinho-card">
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '1rem' }}>
@@ -228,42 +256,86 @@ export default function CofrinhosPage() {
                 <div style={{ marginBottom: '0.625rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.375rem', fontSize: '0.875rem' }}>
                     <span style={{ color: 'var(--color-text-secondary)' }}>Progresso</span>
-                    <span style={{ fontWeight: 700, color: c.cor || 'var(--color-primary)' }}>{pct.toFixed(1)}%</span>
+                    <span style={{ fontWeight: 700, color: corTexto }}>{pct.toFixed(1)}%</span>
                   </div>
                   <div className="progress-bar" style={{ height: 10 }}>
-                    <div className="progress-fill" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${c.cor || '#0A1F3B'}, ${c.cor || '#0A1F3B'}cc)` }} />
+                    <div className="progress-fill" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${corTexto}, ${corTexto}cc)` }} />
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.875rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.875rem' }}>
                   <div>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Guardado</div>
-                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: c.cor || 'var(--color-primary)' }}>{formatCurrency(c.valor_atual)}</div>
+                    <div className="summary-card-label" style={{ marginBottom: '0.15rem' }}>Guardado</div>
+                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: corTexto, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(c.valor_atual)}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontWeight: 600, textTransform: 'uppercase' }}>Meta</div>
-                    <div style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--color-text)' }}>{formatCurrency(c.valor_alvo)}</div>
+                    <div className="summary-card-label" style={{ marginBottom: '0.15rem' }}>Meta</div>
+                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--color-text)', fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(c.valor_alvo)}</div>
                   </div>
                 </div>
+
+                {plano.restante > 0 && (
+                  <div style={{
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
+                    padding: '0.5rem 0.75rem', marginBottom: '0.625rem',
+                    background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)',
+                  }}>
+                    <span style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>Falta guardar</span>
+                    <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--color-text)', fontVariantNumeric: 'tabular-nums' }}>
+                      {formatCurrency(plano.restante)}
+                    </span>
+                  </div>
+                )}
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem', marginBottom: '1rem' }}>
                   {c.data_fim && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0.35rem 0.6rem', background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)' }}>
                       <Calendar size={12} />
-                      até {new Date(c.data_fim).toLocaleDateString('pt-BR')}
+                      até {parseDataLocal(c.data_fim).toLocaleDateString('pt-BR')}
                     </div>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', padding: '0.35rem 0.6rem', background: 'var(--color-bg)', borderRadius: 'var(--radius-sm)' }}>
                     <Clock size={12} />
                     Estimativa: {estimarTempo(c)}
                   </div>
-                  {metaMensal && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.25rem', fontSize: '0.75rem', fontWeight: 700, color: c.cor || 'var(--color-primary)', padding: '0.35rem 0.6rem', background: 'var(--color-primary-muted)', borderRadius: 'var(--radius-sm)' }}>
-                      <Target size={12} />
-                      {metaMensal}
-                    </div>
-                  )}
                 </div>
+
+                {/* Quanto guardar por mes para bater a meta no prazo.
+                    Recalculado a cada abertura da tela: conforme os meses
+                    passam e os aportes entram, o valor se ajusta sozinho. */}
+                {plano.restante > 0 && plano.porMes > 0 && (
+                  <div style={{
+                    display: 'flex', alignItems: 'center', gap: '0.6rem',
+                    padding: '0.7rem 0.85rem', marginBottom: '1rem',
+                    background: 'var(--color-primary-muted)',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 'var(--radius-md)',
+                  }}>
+                    <Target size={16} style={{ color: corTexto, flexShrink: 0 }} />
+                    <div style={{ lineHeight: 1.3 }}>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
+                        Guardar em {formatMonth(agora.getMonth() + 1, agora.getFullYear())}
+                      </div>
+                      <div style={{ fontSize: '1.05rem', fontWeight: 600, color: corTexto, fontVariantNumeric: 'tabular-nums' }}>
+                        {formatCurrency(plano.porMes)}
+                        <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-muted)' }}>
+                          {' '}· {plano.meses} {plano.meses === 1 ? 'mês restante' : 'meses restantes'}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {plano.atrasado && (
+                  <div style={{
+                    padding: '0.7rem 0.85rem', marginBottom: '1rem',
+                    background: 'var(--color-status-aguardando-bg)',
+                    color: 'var(--color-status-aguardando-text)',
+                    borderRadius: 'var(--radius-md)', fontSize: '0.78rem', fontWeight: 500,
+                  }}>
+                    Prazo vencido — faltam {formatCurrency(plano.restante)} para a meta
+                  </div>
+                )}
 
                 <button id={`btn-aportar-${c.id}`} className="btn btn-primary w-full btn-sm" onClick={() => openAporte(c)}>
                   <TrendingUp size={14} />
@@ -350,7 +422,7 @@ export default function CofrinhosPage() {
 
               {selectedCofrinho.data_fim && (() => {
                 const hoje = new Date()
-                const fim = new Date(selectedCofrinho.data_fim)
+                const fim = parseDataLocal(selectedCofrinho.data_fim)
                 if (fim > hoje) {
                   const resto = selectedCofrinho.valor_alvo - selectedCofrinho.valor_atual
                   if (resto > 0) {
@@ -359,7 +431,7 @@ export default function CofrinhosPage() {
                       return (
                         <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
                           <Calendar size={12} />
-                          Meta até {new Date(selectedCofrinho.data_fim).toLocaleDateString('pt-BR')}
+                          Meta até {parseDataLocal(selectedCofrinho.data_fim).toLocaleDateString('pt-BR')}
                           <span style={{ fontWeight: 700, color: selectedCofrinho.cor || 'var(--color-primary)' }}>· {formatCurrency(resto / meses)}/mês</span>
                         </div>
                       )
