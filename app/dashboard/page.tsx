@@ -15,7 +15,7 @@ import {
   TrendingUp, TrendingDown, Wallet, CheckCircle,
   Clock, Sparkles, Plus, DollarSign, Edit3, Save, X,
   ArrowUpRight, ArrowDownRight, Minus, AlertTriangle, Lightbulb,
-  PartyPopper, BarChart3, Layers
+  PartyPopper, Layers, Briefcase
 } from 'lucide-react'
 import type { Lancamento, Categoria } from '@/lib/database.types'
 
@@ -46,6 +46,7 @@ export default function DashboardPage() {
   const [prevLancamentos, setPrevLancamentos] = useState<Lancamento[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [renda, setRenda] = useState(0)
+  const [freelas, setFreelas] = useState({ total: 0, qtd: 0, pendente: 0, qtdPendente: 0 })
   const [prevRenda, setPrevRenda] = useState(0)
   const [rendaInput, setRendaInput] = useState('')
   const [editingRenda, setEditingRenda] = useState(false)
@@ -102,10 +103,18 @@ export default function DashboardPage() {
 
   async function loadRenda() {
     async function loadFreelaTotal(donoFilter?: string) {
-      let q = supabase.from('freelas').select('valor').eq('recebido', true).eq('mes', mes).eq('ano', ano)
+      let q = supabase.from('freelas').select('valor,recebido').eq('mes', mes).eq('ano', ano)
       if (donoFilter) q = q.eq('dono', donoFilter)
       const { data } = await q
-      return (data || []).reduce((s: number, f: any) => s + Number(f.valor), 0)
+      const linhas = data || []
+      const recebidos = linhas.filter((f: any) => f.recebido)
+      const pendentes = linhas.filter((f: any) => !f.recebido)
+      return {
+        total: recebidos.reduce((s: number, f: any) => s + Number(f.valor), 0),
+        qtd: recebidos.length,
+        pendente: pendentes.reduce((s: number, f: any) => s + Number(f.valor), 0),
+        qtdPendente: pendentes.length,
+      }
     }
 
     async function loadPrevFreelaTotal(donoFilter?: string) {
@@ -122,7 +131,13 @@ export default function DashboardPage() {
         loadFreelaTotal('eu'),
         loadFreelaTotal('esposa'),
       ])
-      const totalRenda = (dEu.data?.valor || 0) + (dEsposa.data?.valor || 0) + fEu + fEsposa
+      const totalRenda = (dEu.data?.valor || 0) + (dEsposa.data?.valor || 0) + fEu.total + fEsposa.total
+      setFreelas({
+        total: fEu.total + fEsposa.total,
+        qtd: fEu.qtd + fEsposa.qtd,
+        pendente: fEu.pendente + fEsposa.pendente,
+        qtdPendente: fEu.qtdPendente + fEsposa.qtdPendente,
+      })
       setRenda(totalRenda)
       setRendaInput(totalRenda.toString())
 
@@ -138,7 +153,8 @@ export default function DashboardPage() {
         supabase.from('rendas').select('valor').eq('dono', currentView).eq('mes', mes).eq('ano', ano).maybeSingle(),
         loadFreelaTotal(currentView),
       ])
-      const totalRenda = (d.data?.valor || 0) + f
+      const totalRenda = (d.data?.valor || 0) + f.total
+      setFreelas(f)
       setRenda(totalRenda)
       setRendaInput(totalRenda.toString())
 
@@ -469,16 +485,25 @@ export default function DashboardPage() {
         <div className="card card-p card-stat">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Mês Anterior ({MESES_NOMES[prevMes]})</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-text-secondary)', marginTop: '0.25rem' }}>
-                {mask(formatCurrency(totalAnterior))}
+              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Total em Freelas</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-status-pago)', marginTop: '0.25rem' }}>
+                {mask(formatCurrency(freelas.total))}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <BarChart3 size={18} color="var(--color-text-secondary)" />
+            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-status-pago-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Briefcase size={18} color="var(--color-status-pago)" />
             </div>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>{prevLancamentos.length} conta(s) registradas</div>
+          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>
+            {freelas.qtd > 0
+              ? `${freelas.qtd} recebido${freelas.qtd > 1 ? 's' : ''} em ${MESES_NOMES[mes]}`
+              : `Nenhum recebido em ${MESES_NOMES[mes]}`}
+            {freelas.qtdPendente > 0 && (
+              <span style={{ color: 'var(--color-status-aguardando)' }}>
+                {' · '}{freelas.qtdPendente} a receber ({mask(formatCurrency(freelas.pendente))})
+              </span>
+            )}
+          </div>
         </div>
       </div>
 
