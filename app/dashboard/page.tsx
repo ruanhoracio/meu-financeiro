@@ -117,13 +117,6 @@ export default function DashboardPage() {
       }
     }
 
-    async function loadPrevFreelaTotal(donoFilter?: string) {
-      let q = supabase.from('freelas').select('valor').eq('recebido', true).eq('mes', prevMes).eq('ano', prevAno)
-      if (donoFilter) q = q.eq('dono', donoFilter)
-      const { data } = await q
-      return (data || []).reduce((s: number, f: any) => s + Number(f.valor), 0)
-    }
-
     if (currentView === 'conjunto') {
       const [dEu, dEsposa, fEu, fEsposa] = await Promise.all([
         supabase.from('rendas').select('valor').eq('dono', 'eu').eq('mes', mes).eq('ano', ano).maybeSingle(),
@@ -131,7 +124,8 @@ export default function DashboardPage() {
         loadFreelaTotal('eu'),
         loadFreelaTotal('esposa'),
       ])
-      const totalRenda = (dEu.data?.valor || 0) + (dEsposa.data?.valor || 0) + fEu.total + fEsposa.total
+      // Freela nao entra no salario: tem card proprio no dashboard.
+      const totalRenda = (dEu.data?.valor || 0) + (dEsposa.data?.valor || 0)
       setFreelas({
         total: fEu.total + fEsposa.total,
         qtd: fEu.qtd + fEsposa.qtd,
@@ -141,28 +135,24 @@ export default function DashboardPage() {
       setRenda(totalRenda)
       setRendaInput(totalRenda.toString())
 
-      const [pEu, pEsposa, pfEu, pfEsposa] = await Promise.all([
+      const [pEu, pEsposa] = await Promise.all([
         supabase.from('rendas').select('valor').eq('dono', 'eu').eq('mes', prevMes).eq('ano', prevAno).maybeSingle(),
         supabase.from('rendas').select('valor').eq('dono', 'esposa').eq('mes', prevMes).eq('ano', prevAno).maybeSingle(),
-        loadPrevFreelaTotal('eu'),
-        loadPrevFreelaTotal('esposa'),
       ])
-      setPrevRenda((pEu.data?.valor || 0) + (pEsposa.data?.valor || 0) + pfEu + pfEsposa)
+      setPrevRenda((pEu.data?.valor || 0) + (pEsposa.data?.valor || 0))
     } else {
       const [d, f] = await Promise.all([
         supabase.from('rendas').select('valor').eq('dono', currentView).eq('mes', mes).eq('ano', ano).maybeSingle(),
         loadFreelaTotal(currentView),
       ])
-      const totalRenda = (d.data?.valor || 0) + f.total
+      const totalRenda = d.data?.valor || 0
       setFreelas(f)
       setRenda(totalRenda)
       setRendaInput(totalRenda.toString())
 
-      const [pd, pf] = await Promise.all([
-        supabase.from('rendas').select('valor').eq('dono', currentView).eq('mes', prevMes).eq('ano', prevAno).maybeSingle(),
-        loadPrevFreelaTotal(currentView),
-      ])
-      setPrevRenda((pd.data?.valor || 0) + pf)
+      const pd = await supabase.from('rendas').select('valor')
+        .eq('dono', currentView).eq('mes', prevMes).eq('ano', prevAno).maybeSingle()
+      setPrevRenda(pd.data?.valor || 0)
     }
   }
 
@@ -251,7 +241,10 @@ export default function DashboardPage() {
   })
   const pieData = Object.entries(catMap).map(([name, value]) => ({ name, value }))
 
-  const pctGasto = renda > 0 ? Math.min((totalAtual / renda) * 100, 100) : 0
+  // O numero real pode passar de 100% (gasto acima do salario); so a
+  // largura da barra e limitada, para o label nao esconder o estouro.
+  const pctGasto = renda > 0 ? (totalAtual / renda) * 100 : 0
+  const pctBarra = Math.min(pctGasto, 100)
 
   return (
     <AppLayout>
@@ -414,15 +407,19 @@ export default function DashboardPage() {
         {renda > 0 && (
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.375rem', fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-              <span>Comprometido: {pctGasto.toFixed(1)}% do salário</span>
+              <span style={pctGasto > 100 ? { color: 'var(--danger)', fontWeight: 600 } : undefined}>
+                Comprometido: {pctGasto.toFixed(1)}% do salário
+              </span>
               <span>Gasto: {mask(formatCurrency(totalAtual))} de {mask(formatCurrency(renda))}</span>
             </div>
             <div className="progress-bar" style={{ height: 10 }}>
               <div
                 className="progress-fill"
                 style={{
-                  width: `${pctGasto}%`,
-                  background: pctGasto > 90 ? 'var(--color-status-aguardando)' : 'var(--color-primary)'
+                  width: `${pctBarra}%`,
+                  background: pctGasto > 100
+                    ? 'var(--danger)'
+                    : pctGasto > 90 ? 'var(--color-status-aguardando)' : 'var(--color-primary)'
                 }}
               />
             </div>
