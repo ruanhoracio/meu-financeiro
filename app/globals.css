@@ -1378,3 +1378,238 @@ body {
     margin-bottom: 1.5rem;
   }
 }
+
+/* =============================================
+   KPI CARDS (dashboard)
+   Eyebrow em mono espaçado, valor grande e apertado,
+   badge de variação e borda que tinge no hover.
+   ============================================= */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpi-card {
+  background: var(--glass-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-glass);
+  padding: 1.25rem 1.375rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  transition: border-color var(--transition), background-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+
+.kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.kpi-card.kpi-good:hover {
+  border-color: var(--success);
+  background: var(--color-status-pago-bg);
+}
+
+.kpi-card.kpi-bad:hover {
+  border-color: var(--danger);
+  background: rgba(184, 58, 58, 0.06);
+}
+
+.kpi-card.kpi-neutral:hover {
+  border-color: var(--navy-40);
+}
+
+.kpi-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+}
+
+.kpi-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--kpi-icon-bg, var(--color-primary-muted));
+  color: var(--kpi-accent, var(--color-primary));
+}
+
+.kpi-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.kpi-value {
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: var(--ls-tighter);
+  line-height: 1.1;
+  color: var(--kpi-accent, var(--color-text));
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-delta-good { color: var(--color-status-pago-text); background: var(--color-status-pago-bg); }
+.kpi-delta-bad  { color: var(--danger); background: rgba(184, 58, 58, 0.10); }
+.kpi-delta-neutral { color: var(--color-text-muted); background: var(--color-bg); }
+
+[data-theme="dark"] .kpi-delta-bad { color: #D98585; background: rgba(217, 133, 133, 0.14); }
+
+.kpi-sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+/* =============================================
+   GOAL CARD (salário × gasto)
+   Card escuro em navy com percentual grande e barra fina.
+   ============================================= */
+.goal-card {
+  background: var(--mesh-navy);
+  color: var(--white);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 40px rgba(2, 22, 42, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+[data-theme="dark"] .goal-card {
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.goal-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.goal-label {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-micro);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: 0.4rem;
+}
+
+.goal-value {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: var(--ls-tighter);
+  line-height: 1.1;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-value.is-good { color: #8FD9B6; }
+.goal-value.is-bad  { color: #F0A3A3; }
+
+.goal-card .form-input {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--white);
+}
+
+.goal-card .btn-ghost { color: rgba(255, 255, 255, 0.75); }
+.goal-card .btn-ghost:hover { background: rgba(255, 255, 255, 0.10); color: var(--white); }
+
+.goal-pct-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.goal-pct {
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: var(--ls-tighter);
+  line-height: 1;
+  color: var(--white);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-pct.is-over { color: #F0A3A3; }
+
+.goal-target {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.goal-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  transition: width 0.6s var(--ease-out);
+}
+
+.goal-bar-fill.is-warn { background: #F2C48C; }
+.goal-bar-fill.is-over { background: #F0A3A3; }
+
+/* =============================================
+   REVEAL — entrada escalonada
+   ============================================= */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  animation: reveal-up 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { animation: none; }
+}

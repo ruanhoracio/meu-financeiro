@@ -12,7 +12,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend
 } from 'recharts'
 import {
-  TrendingUp, TrendingDown, Wallet, CheckCircle,
+  TrendingUp, Wallet, CheckCircle,
   Clock, Sparkles, Plus, DollarSign, Edit3, Save, X,
   ArrowUpRight, ArrowDownRight, Minus, AlertTriangle, Lightbulb,
   PartyPopper, Layers, Briefcase
@@ -201,6 +201,28 @@ export default function DashboardPage() {
   // Métricas do Mês Anterior
   const totalAnterior = prevLancamentos.reduce((s, l) => s + Number(l.valor), 0)
   const totalPagoAnterior = prevLancamentos.filter(l => l.status === 'pago').reduce((s, l) => s + Number(l.valor), 0)
+  const totalAguardandoAnterior = prevLancamentos.filter(l => l.status !== 'pago').reduce((s, l) => s + Number(l.valor), 0)
+
+  // Variacao percentual vs mes anterior. null quando nao ha base de comparacao.
+  const pctDelta = (atual: number, anterior: number): number | null =>
+    anterior > 0 ? ((atual - anterior) / anterior) * 100 : null
+
+  // Badge de variacao. `bomQuandoSobe` define a cor: gasto subindo e ruim,
+  // pago subindo e bom. A seta continua mostrando a direcao real.
+  function DeltaBadge({ delta, bomQuandoSobe }: { delta: number | null; bomQuandoSobe: boolean }) {
+    if (delta === null) return <span className="kpi-delta kpi-delta-neutral">Novo</span>
+    if (Math.abs(delta) < 0.05) return <span className="kpi-delta kpi-delta-neutral"><Minus size={12} /> 0%</span>
+    const subiu = delta > 0
+    const bom = subiu === bomQuandoSobe
+    return (
+      <span className={`kpi-delta ${bom ? 'kpi-delta-good' : 'kpi-delta-bad'}`}>
+        {subiu ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+        {subiu ? '+' : ''}{delta.toFixed(1)}%
+      </span>
+    )
+  }
+  const tomKpi = (delta: number | null, bomQuandoSobe: boolean) =>
+    delta === null || Math.abs(delta) < 0.05 ? 'kpi-neutral' : (delta > 0) === bomQuandoSobe ? 'kpi-good' : 'kpi-bad'
 
   // Comparações de Mês a Mês (MoM)
   const diffTotal = totalAtual - totalAnterior
@@ -272,11 +294,11 @@ export default function DashboardPage() {
         style={{
           marginBottom: '1.5rem',
           background: economizou
-            ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(16, 185, 129, 0.03))'
+            ? 'linear-gradient(135deg, rgba(31, 138, 91, 0.12), rgba(31, 138, 91, 0.03))'
             : diffTotal > 0
-            ? 'linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(239, 68, 68, 0.03))'
+            ? 'linear-gradient(135deg, rgba(184, 58, 58, 0.12), rgba(184, 58, 58, 0.03))'
             : 'linear-gradient(135deg, var(--color-primary-muted), var(--color-bg-card))',
-          border: `1.5px solid ${economizou ? 'rgba(16, 185, 129, 0.3)' : diffTotal > 0 ? 'rgba(239, 68, 68, 0.3)' : 'var(--color-primary-muted)'}`,
+          border: `1.5px solid ${economizou ? 'rgba(31, 138, 91, 0.3)' : diffTotal > 0 ? 'rgba(184, 58, 58, 0.3)' : 'var(--color-primary-muted)'}`,
           boxShadow: 'var(--shadow-md)',
           borderRadius: 'var(--radius-lg)',
         }}
@@ -287,7 +309,7 @@ export default function DashboardPage() {
               width: 48,
               height: 48,
               borderRadius: 'var(--radius-lg)',
-              background: economizou ? '#10B981' : diffTotal > 0 ? '#EF4444' : 'var(--color-primary)',
+              background: economizou ? 'var(--success)' : diffTotal > 0 ? 'var(--danger)' : 'var(--color-primary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -314,8 +336,8 @@ export default function DashboardPage() {
                   fontWeight: 700,
                   padding: '0.2rem 0.6rem',
                   borderRadius: 'var(--radius-md)',
-                  background: economizou ? 'rgba(16, 185, 129, 0.2)' : diffTotal > 0 ? 'rgba(239, 68, 68, 0.2)' : 'var(--color-primary-muted)',
-                  color: economizou ? '#10B981' : diffTotal > 0 ? '#EF4444' : 'var(--color-primary)',
+                  background: economizou ? 'rgba(31, 138, 91, 0.2)' : diffTotal > 0 ? 'rgba(184, 58, 58, 0.2)' : 'var(--color-primary-muted)',
+                  color: economizou ? 'var(--success)' : diffTotal > 0 ? 'var(--danger)' : 'var(--color-primary)',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '0.25rem',
@@ -346,19 +368,17 @@ export default function DashboardPage() {
       </div>
 
       {/* Renda e Sobra */}
-      <div className="card card-p" style={{ marginBottom: '1.25rem', background: 'linear-gradient(135deg, var(--color-bg-card), var(--color-primary-muted))', border: '1.5px solid var(--color-primary-muted)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
-              <DollarSign size={24} />
+      <div className="goal-card reveal" style={{ '--reveal-i': 0 } as React.CSSProperties}>
+        <div className="goal-top">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
+            <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <DollarSign size={22} />
             </div>
             <div>
-              <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-                Salário / Renda Mensal — {MESES_NOMES[mes]}
-              </div>
+              <div className="goal-label">Salário / Renda Mensal — {MESES_NOMES[mes]}</div>
               {!editingRenda ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <span style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-text)' }}>
+                  <span className="goal-value">
                     {renda > 0 ? mask(formatCurrency(renda)) : 'Não definido'}
                   </span>
                   <button
@@ -367,7 +387,7 @@ export default function DashboardPage() {
                     onClick={() => setEditingRenda(true)}
                     title="Definir Salário"
                   >
-                    <Edit3 size={14} color="var(--color-primary)" />
+                    <Edit3 size={14} />
                   </button>
                 </div>
               ) : (
@@ -395,10 +415,8 @@ export default function DashboardPage() {
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>
-              {sobraAtual >= 0 ? '💰 Sobra Estimada' : '🚨 Orçamento Excedido'}
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 600, color: sobraAtual >= 0 ? 'var(--color-status-pago)' : 'var(--color-status-aguardando)' }}>
+            <div className="goal-label">{sobraAtual >= 0 ? 'Sobra estimada' : 'Orçamento excedido'}</div>
+            <div className={`goal-value ${sobraAtual >= 0 ? 'is-good' : 'is-bad'}`}>
               {renda > 0 ? mask(formatCurrency(sobraAtual)) : '—'}
             </div>
           </div>
@@ -406,21 +424,20 @@ export default function DashboardPage() {
 
         {renda > 0 && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.375rem', fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-              <span style={pctGasto > 100 ? { color: 'var(--danger)', fontWeight: 600 } : undefined}>
-                Comprometido: {pctGasto.toFixed(1)}% do salário
-              </span>
-              <span>Gasto: {mask(formatCurrency(totalAtual))} de {mask(formatCurrency(renda))}</span>
+            <div className="goal-pct-row">
+              <div>
+                <div className="goal-label" style={{ marginBottom: '0.25rem' }}>Comprometido do salário</div>
+                <span className={`goal-pct ${pctGasto > 100 ? 'is-over' : ''}`}>{pctGasto.toFixed(1)}%</span>
+              </div>
+              <div className="goal-target">
+                Gasto: {mask(formatCurrency(totalAtual))}<br />
+                de {mask(formatCurrency(renda))}
+              </div>
             </div>
-            <div className="progress-bar" style={{ height: 10 }}>
+            <div className="goal-bar">
               <div
-                className="progress-fill"
-                style={{
-                  width: `${pctBarra}%`,
-                  background: pctGasto > 100
-                    ? 'var(--danger)'
-                    : pctGasto > 90 ? 'var(--color-status-aguardando)' : 'var(--color-primary)'
-                }}
+                className={`goal-bar-fill ${pctGasto > 100 ? 'is-over' : pctGasto > 90 ? 'is-warn' : ''}`}
+                style={{ width: `${pctBarra}%` }}
               />
             </div>
           </div>
@@ -428,81 +445,79 @@ export default function DashboardPage() {
       </div>
 
       {/* Cards de Métricas e Comparativo Direto Mês a Mês */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
-        <div className="card card-p card-stat">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Gastos {MESES_NOMES[mes]}</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-primary)', marginTop: '0.25rem' }}>
-                {mask(formatCurrency(totalAtual))}
+      {(() => {
+        const dGasto = pctDelta(totalAtual, totalAnterior)
+        const dPago = pctDelta(totalPagoAtual, totalPagoAnterior)
+        const dPend = pctDelta(totalAguardandoAtual, totalAguardandoAnterior)
+        return (
+          <div className="kpi-grid">
+            <div className={`kpi-card reveal ${tomKpi(dGasto, false)}`} style={{ '--reveal-i': 1, '--kpi-accent': 'var(--color-primary)', '--kpi-icon-bg': 'var(--color-primary-muted)' } as React.CSSProperties}>
+              <div className="kpi-head">
+                <span className="kpi-label">Gastos {MESES_NOMES[mes]}</span>
+                <span className="kpi-icon"><Wallet size={17} /></span>
+              </div>
+              <div className="kpi-row">
+                <span className="kpi-value">{mask(formatCurrency(totalAtual))}</span>
+                <DeltaBadge delta={dGasto} bomQuandoSobe={false} />
+              </div>
+              <div className="kpi-sub">
+                {totalAnterior > 0
+                  ? `${diffTotal > 0 ? '+' : ''}${mask(formatCurrency(diffTotal))} vs ${MESES_NOMES[prevMes]}`
+                  : 'Sem dados do mês anterior'}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-primary-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Wallet size={18} color="var(--color-primary)" />
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem', fontSize: '0.75rem', marginTop: '0.5rem', color: economizou ? 'var(--color-status-pago)' : diffTotal > 0 ? 'var(--color-status-aguardando)' : 'var(--color-text-muted)' }}>
-            {economizou ? <ArrowDownRight size={14} /> : diffTotal > 0 ? <ArrowUpRight size={14} /> : <Minus size={14} />}
-            <span>{totalAnterior > 0 ? `${diffTotal > 0 ? '+' : ''}${mask(formatCurrency(diffTotal))}` : 'Sem dados do mês anterior'}</span>
-          </div>
-        </div>
 
-        <div className="card card-p card-stat">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Já Quitado</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-status-pago)', marginTop: '0.25rem' }}>
-                {mask(formatCurrency(totalPagoAtual))}
+            <div className={`kpi-card reveal ${tomKpi(dPago, true)}`} style={{ '--reveal-i': 2, '--kpi-accent': 'var(--color-status-pago)', '--kpi-icon-bg': 'var(--color-status-pago-bg)' } as React.CSSProperties}>
+              <div className="kpi-head">
+                <span className="kpi-label">Já quitado</span>
+                <span className="kpi-icon"><CheckCircle size={17} /></span>
+              </div>
+              <div className="kpi-row">
+                <span className="kpi-value">{mask(formatCurrency(totalPagoAtual))}</span>
+                <DeltaBadge delta={dPago} bomQuandoSobe={true} />
+              </div>
+              <div className="kpi-sub">
+                {totalAtual > 0 ? `${((totalPagoAtual / totalAtual) * 100).toFixed(0)}% das contas do mês` : '—'}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-status-pago-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <CheckCircle size={18} color="var(--color-status-pago)" />
-            </div>
-          </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>
-            {totalAtual > 0 ? `${((totalPagoAtual / totalAtual) * 100).toFixed(0)}% das contas pagas` : '—'}
-          </div>
-        </div>
 
-        <div className="card card-p card-stat">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>A Pagar (Pendente)</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-status-aguardando)', marginTop: '0.25rem' }}>
-                {mask(formatCurrency(totalAguardandoAtual))}
+            <div className={`kpi-card reveal ${tomKpi(dPend, false)}`} style={{ '--reveal-i': 3, '--kpi-accent': 'var(--color-status-aguardando)', '--kpi-icon-bg': 'var(--color-status-aguardando-bg)' } as React.CSSProperties}>
+              <div className="kpi-head">
+                <span className="kpi-label">A pagar</span>
+                <span className="kpi-icon"><Clock size={17} /></span>
               </div>
+              <div className="kpi-row">
+                <span className="kpi-value">{mask(formatCurrency(totalAguardandoAtual))}</span>
+                <DeltaBadge delta={dPend} bomQuandoSobe={false} />
+              </div>
+              <div className="kpi-sub">Falta pagar em {MESES_NOMES[mes]}</div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-status-aguardando-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Clock size={18} color="var(--color-status-aguardando)" />
-            </div>
-          </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>Falta pagar este mês</div>
-        </div>
 
-        <div className="card card-p card-stat">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>Total em Freelas</div>
-              <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'var(--color-status-pago)', marginTop: '0.25rem' }}>
-                {mask(formatCurrency(freelas.total))}
+            <div className={`kpi-card reveal ${freelas.total > 0 ? 'kpi-good' : 'kpi-neutral'}`} style={{ '--reveal-i': 4, '--kpi-accent': 'var(--color-status-pago)', '--kpi-icon-bg': 'var(--color-status-pago-bg)' } as React.CSSProperties}>
+              <div className="kpi-head">
+                <span className="kpi-label">Total em freelas</span>
+                <span className="kpi-icon"><Briefcase size={17} /></span>
+              </div>
+              <div className="kpi-row">
+                <span className="kpi-value">{mask(formatCurrency(freelas.total))}</span>
+                {freelas.qtdPendente > 0 && (
+                  <span className="kpi-delta kpi-delta-neutral">{freelas.qtdPendente} a receber</span>
+                )}
+              </div>
+              <div className="kpi-sub">
+                {freelas.qtd > 0
+                  ? `${freelas.qtd} recebido${freelas.qtd > 1 ? 's' : ''} em ${MESES_NOMES[mes]}`
+                  : `Nenhum recebido em ${MESES_NOMES[mes]}`}
+                {freelas.qtdPendente > 0 && (
+                  <span style={{ color: 'var(--color-status-aguardando)' }}>
+                    {' · '}{mask(formatCurrency(freelas.pendente))} pendente{freelas.qtdPendente > 1 ? 's' : ''}
+                  </span>
+                )}
               </div>
             </div>
-            <div style={{ width: 36, height: 36, borderRadius: 'var(--radius-sm)', background: 'var(--color-status-pago-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Briefcase size={18} color="var(--color-status-pago)" />
-            </div>
           </div>
-          <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>
-            {freelas.qtd > 0
-              ? `${freelas.qtd} recebido${freelas.qtd > 1 ? 's' : ''} em ${MESES_NOMES[mes]}`
-              : `Nenhum recebido em ${MESES_NOMES[mes]}`}
-            {freelas.qtdPendente > 0 && (
-              <span style={{ color: 'var(--color-status-aguardando)' }}>
-                {' · '}{freelas.qtdPendente} a receber ({mask(formatCurrency(freelas.pendente))})
-              </span>
-            )}
-          </div>
-        </div>
-      </div>
+        )
+      })()}
 
       {/* Gráficos em Linha */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
@@ -632,8 +647,8 @@ export default function DashboardPage() {
                             fontWeight: 700,
                             padding: '0.2rem 0.5rem',
                             borderRadius: 'var(--radius-sm)',
-                            background: catEconomizou ? 'rgba(16, 185, 129, 0.15)' : catAumentou ? 'rgba(239, 68, 68, 0.15)' : 'var(--color-border)',
-                            color: catEconomizou ? '#10B981' : catAumentou ? '#EF4444' : 'var(--color-text-muted)',
+                            background: catEconomizou ? 'rgba(31, 138, 91, 0.15)' : catAumentou ? 'rgba(184, 58, 58, 0.15)' : 'var(--color-border)',
+                            color: catEconomizou ? 'var(--success)' : catAumentou ? 'var(--danger)' : 'var(--color-text-muted)',
                           }}
                         >
                           {catEconomizou ? <ArrowDownRight size={12} /> : catAumentou ? <ArrowUpRight size={12} /> : null}
