@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect, useRef } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
+import { DotPattern } from '@/components/ui/dot-pattern'
 import { useAuth } from '@/contexts/AuthContext'
 import { useHideValues } from '@/contexts/HideValuesContext'
 import { useMonth } from '@/contexts/MonthContext'
@@ -107,13 +108,15 @@ export default function ResumoPage() {
   }
 
   const slides = [
-    <div key={0} style={slideStyle('#0A1F3B', '#02162A')}>
+    <div key={0} className="has-dots" style={slideStyle('#0A1F3B', '#02162A')}>
+      <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
       <div style={slideLabel}>💳 Total gasto em {formatMonth(data.mes, data.ano)}</div>
       <div style={slideValue}>{mask(formatCurrency(data.totalAtual))}</div>
       <div style={slideSubtext}>{data.rendaVal > 0 ? `de ${mask(formatCurrency(data.rendaVal))} de renda` : 'renda não informada'}</div>
     </div>,
 
-    <div key={1} style={slideStyle('#1E3A5F', '#0A1F3B')}>
+    <div key={1} className="has-dots" style={slideStyle('#1E3A5F', '#0A1F3B')}>
+      <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
       <div style={slideLabel}>🏆 Categoria que mais pesou</div>
       <div style={{ fontSize: '3rem', margin: '1rem 0' }}>
         {categorias.find(c => c.nome === data.topCat?.[0])?.icone || '📦'}
@@ -122,7 +125,8 @@ export default function ResumoPage() {
       <div style={slideSubtext}>{data.topCat ? mask(formatCurrency(data.topCat[1])) : ''}</div>
     </div>,
 
-    <div key={2} style={slideStyle('#1F8A5B', '#155E40')}>
+    <div key={2} className="has-dots" style={slideStyle('#1F8A5B', '#155E40')}>
+      <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
       <div style={slideLabel}>📊 Comparação com {formatMonth(data.prevMes, data.prevAno)}</div>
       <div style={{ ...slideValue, fontSize: '3rem' }}>
         {data.diff > 0 ? '📈' : data.diff < 0 ? '📉' : '➡️'} {Math.abs(data.diff).toFixed(1)}%
@@ -137,7 +141,8 @@ export default function ResumoPage() {
       </div>
     </div>,
 
-    <div key={3} style={slideStyle('#335379', '#1E3A5F')}>
+    <div key={3} className="has-dots" style={slideStyle('#335379', '#1E3A5F')}>
+      <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
       <div style={slideLabel}>{data.sobra >= 0 ? '💰 Sobrou no mês!' : '🚨 Excedeu a renda'}</div>
       <div style={{ ...slideValue, color: data.sobra >= 0 ? '#4FBF8B' : '#D98585' }}>
         {data.rendaVal > 0 ? mask(formatCurrency(Math.abs(data.sobra))) : '—'}
@@ -151,7 +156,8 @@ export default function ResumoPage() {
       </div>
     </div>,
 
-    <div key={4} style={slideStyle('#A14848', '#7A3535')}>
+    <div key={4} className="has-dots" style={slideStyle('#A14848', '#7A3535')}>
+      <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
       <div style={{ fontSize: '4rem', marginBottom: '1.5rem' }}>🎊</div>
       <div style={{ fontSize: '1.5rem', fontWeight: 600, color: 'white', textAlign: 'center', lineHeight: 1.4, maxWidth: 400 }}>
         {data.frase}
@@ -253,6 +259,8 @@ export default function ResumoPage() {
 
 const slideStyle = (from: string, to: string): React.CSSProperties => ({
   background: `linear-gradient(160deg, ${from}, ${to})`,
+  position: 'relative',
+  overflow: 'hidden',
   minHeight: 380,
   display: 'flex',
   flexDirection: 'column',

@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
+import { DotPattern } from '@/components/ui/dot-pattern'
 import { useAuth } from '@/contexts/AuthContext'
 import { useMonth } from '@/contexts/MonthContext'
 import { useHideValues } from '@/contexts/HideValuesContext'
@@ -151,12 +152,13 @@ export default function CreditoPage() {
 
           return (
             <div key={dono} className="card" style={{ padding: 0, overflow: 'hidden' }}>
-              <div style={{
+              <div className="has-dots" style={{
                 padding: '1rem 1.25rem',
                 background: dono === 'eu' ? 'var(--color-primary)' : '#B85C5C',
                 color: 'white',
                 display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               }}>
+                <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={16} fade="right" />
                 <h2 style={{ fontSize: '1rem', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                   <CreditCard size={18} /> {DONO_LABELS[dono]}
                 </h2>

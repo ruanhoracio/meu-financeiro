@@ -1642,3 +1642,15 @@ body {
 .login-taglines {
   position: relative;
 }
+
+/* qualquer bloco que receba a textura: vira contexto de posicionamento
+   e o conteudo sobe acima dos pontos */
+.has-dots {
+  position: relative;
+  overflow: hidden;
+}
+
+.has-dots > :not(.dot-pattern) {
+  position: relative;
+  z-index: 1;
+}
