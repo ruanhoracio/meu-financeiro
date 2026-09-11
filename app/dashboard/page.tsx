@@ -18,6 +18,7 @@ import {
   PartyPopper, Layers, Briefcase
 } from 'lucide-react'
 import type { Lancamento, Categoria } from '@/lib/database.types'
+import { DotPattern } from '@/components/ui/dot-pattern'
 
 const COLORS = ['#0A1F3B','#1E3A5F','#335379','#5E7B9E','#93A8C2','#B85C5C','#A14848','#1F8A5B','#3FA37A','#6B7A99','#8C7B9E','#C4CFDD']
 
@@ -369,6 +370,7 @@ export default function DashboardPage() {
 
       {/* Renda e Sobra */}
       <div className="goal-card reveal" style={{ '--reveal-i': 0 } as React.CSSProperties}>
+        <DotPattern color="rgba(255,255,255,0.5)" opacity={0.35} size={20} fade="right" />
         <div className="goal-top">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.875rem' }}>
             <div style={{ width: 44, height: 44, borderRadius: 'var(--radius-md)', background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>

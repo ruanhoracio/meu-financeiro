@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { Eye, EyeOff, Lock, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react'
+import { DotPattern } from '@/components/ui/dot-pattern'
 
 export default function LoginPage() {
   const { signInAs, user, loading } = useAuth()
@@ -46,6 +47,7 @@ export default function LoginPage() {
   return (
     <div className="login-page">
       <div className="login-left">
+        <DotPattern color="rgba(255,255,255,0.45)" opacity={0.5} size={22} fade="center" />
         <div className="login-brand">
           <div className="login-brand-icon">💰</div>
           <h1 className="login-brand-name">meu<span>financeiro</span></h1>

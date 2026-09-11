@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { DotPattern } from '@/components/ui/dot-pattern'
 
 export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
   const [fadeOut, setFadeOut] = useState(false)
@@ -42,6 +43,8 @@ export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
           to { opacity: 1; letter-spacing: 0.32em; }
         }
       `}</style>
+
+      <DotPattern color="rgba(255,255,255,0.5)" opacity={0.35} size={24} fade="center" />
 
       <div style={{
         position: 'absolute', top: '50%', left: '50%',
