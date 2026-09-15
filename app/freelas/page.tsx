@@ -6,12 +6,12 @@ import { useMonth } from '@/contexts/MonthContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { formatCurrency, parseDataLocal } from '@/lib/utils'
-import { Plus, Trash2, Pencil, CheckCircle2, CircleDashed, Briefcase, AlertCircle, CalendarClock } from 'lucide-react'
+import { Plus, Trash2, Pencil, CheckCircle2, CircleDashed, Briefcase, AlertCircle, CalendarClock, CopyPlus } from 'lucide-react'
 import type { Freela } from '@/lib/database.types'
 
 export default function FreelasPage() {
   const { user, loading } = useAuth()
-  const { mes, ano } = useMonth()
+  const { mes, ano, setMonth } = useMonth()
   const router = useRouter()
   const [freelas, setFreelas] = useState<Freela[]>([])
   const [showModal, setShowModal] = useState(false)
@@ -21,6 +21,7 @@ export default function FreelasPage() {
   const [recebido, setRecebido] = useState(false)
   const [dataPagamento, setDataPagamento] = useState('')
   const [saving, setSaving] = useState(false)
+  const [duplicando, setDuplicando] = useState(false)
   const [toast, setToast] = useState<{ msg: string; type: string } | null>(null)
 
   const [formMes, setFormMes] = useState(mes)
@@ -126,6 +127,58 @@ export default function FreelasPage() {
     loadFreelas()
   }
 
+  // Mesmo dia no mes seguinte; se o dia nao existir (31 -> fev), cai no
+  // ultimo dia do mes.
+  function mesSeguinte(iso: string): string {
+    const d = parseDataLocal(iso)
+    const alvo = new Date(d.getFullYear(), d.getMonth() + 1, 1)
+    const ultimo = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate()
+    alvo.setDate(Math.min(d.getDate(), ultimo))
+    const mm = String(alvo.getMonth() + 1).padStart(2, '0')
+    const dd = String(alvo.getDate()).padStart(2, '0')
+    return `${alvo.getFullYear()}-${mm}-${dd}`
+  }
+
+  // Copia os freelas do mes para o seguinte como pendentes. Pula os que ja
+  // existem la com o mesmo nome, entao rodar duas vezes nao duplica.
+  async function duplicarProximoMes() {
+    if (freelas.length === 0) return
+    const proxMes = mes === 12 ? 1 : mes + 1
+    const proxAno = mes === 12 ? ano + 1 : ano
+
+    const { data: jaExistem } = await supabase
+      .from('freelas').select('nome_servico').eq('mes', proxMes).eq('ano', proxAno)
+    const nomesExistentes = new Set((jaExistem || []).map(f => f.nome_servico.trim().toLowerCase()))
+
+    const novos = freelas.filter(f => !nomesExistentes.has(f.nome_servico.trim().toLowerCase()))
+    const pulados = freelas.length - novos.length
+
+    if (novos.length === 0) {
+      showToast(`Todos os ${freelas.length} já existem em ${MESES_NOMES[proxMes - 1]}.`, 'info')
+      return
+    }
+
+    const msg = `Copiar ${novos.length} freela${novos.length > 1 ? 's' : ''} para ${MESES_NOMES[proxMes - 1]}/${proxAno} como pendente${novos.length > 1 ? 's' : ''}?`
+      + (pulados > 0 ? `\n(${pulados} já existe${pulados > 1 ? 'm' : ''} lá e não será${pulados > 1 ? 'ão' : ''} repetido${pulados > 1 ? 's' : ''}.)` : '')
+    if (!confirm(msg)) return
+
+    setDuplicando(true)
+    const { error } = await supabase.from('freelas').insert(novos.map(f => ({
+      dono: f.dono,
+      mes: proxMes,
+      ano: proxAno,
+      nome_servico: f.nome_servico,
+      valor: f.valor,
+      recebido: false,
+      data_pagamento: f.data_pagamento ? mesSeguinte(f.data_pagamento) : null,
+    })))
+    setDuplicando(false)
+    if (error) { showToast('Erro: ' + error.message, 'error'); return }
+
+    showToast(`${novos.length} freela${novos.length > 1 ? 's' : ''} copiado${novos.length > 1 ? 's' : ''} para ${MESES_NOMES[proxMes - 1]}!`, 'success')
+    setMonth(proxMes, proxAno)
+  }
+
   async function toggleRecebido(f: Freela) {
     const { error } = await supabase
       .from('freelas')
@@ -178,9 +231,20 @@ export default function FreelasPage() {
           <h1 className="page-title">Freelas</h1>
           <p className="page-subtitle">Serviços extras do mês</p>
         </div>
-        <button id="btn-novo-freela" className="btn btn-primary" onClick={openNew}>
-          <Plus size={16} /> Novo Freela
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <button
+            id="btn-duplicar-freelas"
+            className="btn btn-secondary"
+            onClick={duplicarProximoMes}
+            disabled={duplicando || freelas.length === 0}
+            title="Copia os freelas deste mês para o próximo, como pendentes"
+          >
+            <CopyPlus size={16} /> {duplicando ? 'Copiando...' : 'Duplicar pro próximo mês'}
+          </button>
+          <button id="btn-novo-freela" className="btn btn-primary" onClick={openNew}>
+            <Plus size={16} /> Novo Freela
+          </button>
+        </div>
       </div>
 
       <div className="summary-cards" style={{ marginBottom: '1.5rem' }}>
