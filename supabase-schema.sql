@@ -292,3 +292,6 @@ BEGIN
   RETURN QUERY SELECT * FROM cofrinhos WHERE id = v_id;
 END;
 $$ LANGUAGE plpgsql;
+
+-- 12. Data prevista de pagamento dos freelas (para cobrar quem atrasou)
+ALTER TABLE freelas ADD COLUMN IF NOT EXISTS data_pagamento DATE DEFAULT NULL;

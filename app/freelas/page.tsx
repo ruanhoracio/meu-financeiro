@@ -5,8 +5,8 @@ import { useAuth } from '@/contexts/AuthContext'
 import { useMonth } from '@/contexts/MonthContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { formatCurrency } from '@/lib/utils'
-import { Plus, Trash2, Pencil, CheckCircle2, CircleDashed, Briefcase } from 'lucide-react'
+import { formatCurrency, parseDataLocal } from '@/lib/utils'
+import { Plus, Trash2, Pencil, CheckCircle2, CircleDashed, Briefcase, AlertCircle, CalendarClock } from 'lucide-react'
 import type { Freela } from '@/lib/database.types'
 
 export default function FreelasPage() {
@@ -19,6 +19,7 @@ export default function FreelasPage() {
   const [nomeServico, setNomeServico] = useState('')
   const [valor, setValor] = useState('')
   const [recebido, setRecebido] = useState(false)
+  const [dataPagamento, setDataPagamento] = useState('')
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState<{ msg: string; type: string } | null>(null)
 
@@ -50,6 +51,7 @@ export default function FreelasPage() {
     setNomeServico('')
     setValor('')
     setRecebido(false)
+    setDataPagamento('')
     setFormMes(mes)
     setFormAno(ano)
   }
@@ -64,6 +66,7 @@ export default function FreelasPage() {
     setNomeServico(f.nome_servico)
     setValor(String(f.valor))
     setRecebido(f.recebido)
+    setDataPagamento(f.data_pagamento ?? '')
     setFormMes(f.mes)
     setFormAno(f.ano)
     setShowModal(true)
@@ -85,6 +88,7 @@ export default function FreelasPage() {
           nome_servico: nomeServico,
           valor: parseFloat(valor),
           recebido,
+          data_pagamento: dataPagamento || null,
           mes: formMes,
           ano: formAno,
         })
@@ -102,6 +106,7 @@ export default function FreelasPage() {
           nome_servico: nomeServico,
           valor: parseFloat(valor),
           recebido,
+          data_pagamento: dataPagamento || null,
         })
       setSaving(false)
       if (error) { showToast('Erro: ' + error.message, 'error'); return }
@@ -129,9 +134,42 @@ export default function FreelasPage() {
     if (!error) loadFreelas()
   }
 
+  // Situacao de cobranca de cada freela, a partir da data prevista de
+  // pagamento. `dias` e a distancia ate hoje (negativo = ja passou).
+  type Situacao =
+    | { tipo: 'recebido' }
+    | { tipo: 'sem-data' }
+    | { tipo: 'atrasado'; dias: number }
+    | { tipo: 'vence'; dias: number }
+    | { tipo: 'no-prazo'; dias: number }
+
+  function situacao(f: Freela): Situacao {
+    if (f.recebido) return { tipo: 'recebido' }
+    if (!f.data_pagamento) return { tipo: 'sem-data' }
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0)
+    const dias = Math.round((parseDataLocal(f.data_pagamento).getTime() - hoje.getTime()) / 86400000)
+    if (dias < 0) return { tipo: 'atrasado', dias: -dias }
+    if (dias <= 3) return { tipo: 'vence', dias }
+    return { tipo: 'no-prazo', dias }
+  }
+
+  // Pendentes primeiro, do mais atrasado ao mais folgado; sem data por
+  // ultimo entre os pendentes; recebidos no fim.
+  const freelasOrdenados = [...freelas].sort((a, b) => {
+    if (a.recebido !== b.recebido) return a.recebido ? 1 : -1
+    if (a.recebido) return 0
+    if (!a.data_pagamento && !b.data_pagamento) return 0
+    if (!a.data_pagamento) return 1
+    if (!b.data_pagamento) return -1
+    return a.data_pagamento.localeCompare(b.data_pagamento)
+  })
+
   const totalFreelas = freelas.reduce((s, f) => s + Number(f.valor), 0)
   const totalRecebido = freelas.filter(f => f.recebido).reduce((s, f) => s + Number(f.valor), 0)
   const totalPendente = totalFreelas - totalRecebido
+  const atrasados = freelas.filter(f => situacao(f).tipo === 'atrasado')
+  const totalAtrasado = atrasados.reduce((s, f) => s + Number(f.valor), 0)
+  const vencendo = freelas.filter(f => situacao(f).tipo === 'vence')
 
   return (
     <AppLayout>
@@ -150,13 +188,24 @@ export default function FreelasPage() {
           <div className="summary-card-label">Total em freelas</div>
           <div className="summary-card-value">{formatCurrency(totalFreelas)}</div>
         </div>
-        <div className="summary-card" style={{ '--card-accent': '#1F8A5B' } as React.CSSProperties}>
+        <div className="summary-card" style={{ '--card-accent': 'var(--success)' } as React.CSSProperties}>
           <div className="summary-card-label">Recebido</div>
-          <div className="summary-card-value" style={{ color: '#16A34A' }}>{formatCurrency(totalRecebido)}</div>
+          <div className="summary-card-value" style={{ color: 'var(--color-status-pago)' }}>{formatCurrency(totalRecebido)}</div>
         </div>
-        <div className="summary-card" style={{ '--card-accent': '#B85C5C' } as React.CSSProperties}>
+        <div className="summary-card" style={{ '--card-accent': atrasados.length > 0 ? 'var(--danger)' : 'var(--coral)' } as React.CSSProperties}>
           <div className="summary-card-label">A receber</div>
-          <div className="summary-card-value" style={{ color: totalPendente > 0 ? '#B85C5C' : 'var(--color-text)' }}>{formatCurrency(totalPendente)}</div>
+          <div className="summary-card-value" style={{ color: totalPendente > 0 ? 'var(--color-status-aguardando)' : 'var(--color-text)' }}>{formatCurrency(totalPendente)}</div>
+          {atrasados.length > 0 ? (
+            <div className="summary-card-sub" style={{ color: 'var(--danger)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <AlertCircle size={12} />
+              {atrasados.length} atrasado{atrasados.length > 1 ? 's' : ''} · {formatCurrency(totalAtrasado)} pra cobrar
+            </div>
+          ) : vencendo.length > 0 ? (
+            <div className="summary-card-sub" style={{ color: 'var(--color-status-aguardando-text)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              <CalendarClock size={12} />
+              {vencendo.length} vence{vencendo.length > 1 ? 'm' : ''} nos próximos dias
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -176,23 +225,52 @@ export default function FreelasPage() {
               <tr>
                 <th>Serviço</th>
                 <th>Valor</th>
+                <th>Pagamento</th>
                 <th>Status</th>
                 <th style={{ textAlign: 'right' }}>Ações</th>
               </tr>
             </thead>
             <tbody>
-              {freelas.map(f => (
-                <tr key={f.id} className={f.recebido ? 'row-pago' : 'row-aguardando'}>
+              {freelasOrdenados.map(f => {
+                const sit = situacao(f)
+                const atrasado = sit.tipo === 'atrasado'
+                const dataFmt = f.data_pagamento ? parseDataLocal(f.data_pagamento).toLocaleDateString('pt-BR') : null
+                return (
+                <tr key={f.id} className={f.recebido ? 'row-pago' : atrasado ? 'row-atrasado' : 'row-aguardando'}>
                   <td style={{ fontWeight: 600 }}>{f.nome_servico}</td>
                   <td>{formatCurrency(f.valor)}</td>
                   <td>
+                    {!dataFmt ? (
+                      <span style={{ color: 'var(--color-text-muted)' }}>—</span>
+                    ) : sit.tipo === 'atrasado' ? (
+                      <span style={{ color: 'var(--danger)', fontWeight: 600 }}>
+                        {dataFmt}
+                        <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 500 }}>
+                          há {sit.dias} dia{sit.dias > 1 ? 's' : ''}
+                        </span>
+                      </span>
+                    ) : sit.tipo === 'vence' ? (
+                      <span style={{ color: 'var(--color-status-aguardando-text)', fontWeight: 600 }}>
+                        {dataFmt}
+                        <span style={{ display: 'block', fontSize: '0.72rem', fontWeight: 500 }}>
+                          {sit.dias === 0 ? 'vence hoje' : sit.dias === 1 ? 'vence amanhã' : `em ${sit.dias} dias`}
+                        </span>
+                      </span>
+                    ) : (
+                      <span style={{ color: f.recebido ? 'var(--color-text-muted)' : 'var(--color-text)' }}>{dataFmt}</span>
+                    )}
+                  </td>
+                  <td>
                     <button
-                      className={`badge ${f.recebido ? 'badge-pago' : 'badge-aguardando'}`}
+                      className={`badge ${f.recebido ? 'badge-pago' : atrasado ? 'badge-atrasado' : 'badge-aguardando'}`}
                       onClick={() => toggleRecebido(f)}
                       style={{ cursor: 'pointer', border: 'none' }}
+                      title={f.recebido ? 'Marcar como pendente' : 'Marcar como recebido'}
                     >
                       {f.recebido ? (
                         <><CheckCircle2 size={12} /> Recebido</>
+                      ) : atrasado ? (
+                        <><AlertCircle size={12} /> Atrasado</>
                       ) : (
                         <><CircleDashed size={12} /> Pendente</>
                       )}
@@ -202,12 +280,13 @@ export default function FreelasPage() {
                     <button className="btn btn-ghost btn-icon" onClick={() => openEdit(f)} title="Editar">
                       <Pencil size={15} />
                     </button>
-                    <button className="btn btn-ghost btn-icon" onClick={() => handleDelete(f.id)} title="Remover" style={{ color: '#EF4444' }}>
+                    <button className="btn btn-ghost btn-icon" onClick={() => handleDelete(f.id)} title="Remover" style={{ color: 'var(--danger)' }}>
                       <Trash2 size={15} />
                     </button>
                   </td>
                 </tr>
-              ))}
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -244,6 +323,18 @@ export default function FreelasPage() {
                   onChange={e => setValor(e.target.value)}
                   placeholder="0,00"
                 />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Previsão de pagamento</label>
+                <input
+                  className="form-input"
+                  type="date"
+                  value={dataPagamento}
+                  onChange={e => setDataPagamento(e.target.value)}
+                />
+                <span style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                  Quando o cliente combinou de pagar. Passou da data sem receber, o freela aparece como atrasado.
+                </span>
               </div>
               <div className="form-grid form-grid-2">
                 <div className="form-group">

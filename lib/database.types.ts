@@ -85,6 +85,7 @@ export type Database = {
           nome_servico: string
           valor: number
           recebido: boolean
+          data_pagamento: string | null
           created_at: string
         }
         Insert: Omit<Database['public']['Tables']['freelas']['Row'], 'id' | 'created_at'>
