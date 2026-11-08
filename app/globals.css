@@ -1669,3 +1669,54 @@ body {
 .table tr.row-atrasado {
   border-left: 3px solid var(--danger);
 }
+
+/* =============================================
+   LEMBRETE — subir extrato do cartao
+   ============================================= */
+.reminder-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 1.5rem 0;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--radius-md);
+  background: var(--color-status-aguardando-bg);
+  border: 1px solid rgba(184, 92, 92, 0.28);
+  color: var(--color-text);
+  animation: reveal-up 0.4s var(--ease-out) both;
+}
+
+.reminder-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--coral);
+  color: var(--white);
+}
+
+.reminder-text {
+  flex: 1;
+  min-width: 220px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.reminder-text strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.reminder-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+@media (max-width: 640px) {
+  .reminder-banner { margin: 1rem 1rem 0; }
+}

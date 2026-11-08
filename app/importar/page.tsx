@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { formatCurrency, formatMonth } from '@/lib/utils'
 import { useMonth } from '@/contexts/MonthContext'
+import { silenciarLembreteExtrato } from '@/components/ExtratoReminder'
 import { Upload, CheckCircle, AlertCircle, Save, FileText } from 'lucide-react'
 import Papa from 'papaparse'
 import type { Categoria } from '@/lib/database.types'
@@ -115,6 +116,7 @@ export default function ImportarExtratoPage() {
     setSaving(false)
     if (!error) {
       setSaved(true)
+      silenciarLembreteExtrato()
       showToast(`${toSave.length} compras importadas do extrato! 🎉`, 'success')
     } else {
       showToast('Erro ao importar extrato. Tente novamente.', 'error')

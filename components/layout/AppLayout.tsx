@@ -14,6 +14,7 @@ import {
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { formatMonth } from '@/lib/utils'
+import ExtratoReminder from '@/components/ExtratoReminder'
 
 const navItems = [
   { href: '/dashboard',       icon: LayoutDashboard, label: 'Dashboard' },
@@ -227,6 +228,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
         </header>
+
+        <ExtratoReminder />
 
         <div className="app-content">
           {children}
