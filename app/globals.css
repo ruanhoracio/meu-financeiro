@@ -1720,3 +1720,47 @@ body {
 @media (max-width: 640px) {
   .reminder-banner { margin: 1rem 1rem 0; }
 }
+
+/* =============================================
+   CONEXAO COM O BANCO — aviso de queda
+   ============================================= */
+.conexao-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  flex-wrap: wrap;
+  margin: 1.25rem 1.5rem 0;
+  padding: 0.875rem 1.125rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  animation: reveal-up 0.4s var(--ease-out) both;
+}
+
+.conexao-text { flex: 1; min-width: 220px; }
+.conexao-text strong { font-weight: 600; }
+
+.conexao-fora {
+  background: rgba(184, 58, 58, 0.10);
+  border: 1px solid rgba(184, 58, 58, 0.35);
+  color: var(--danger);
+}
+
+.conexao-voltou {
+  background: var(--color-status-pago-bg);
+  border: 1px solid rgba(31, 138, 91, 0.30);
+  color: var(--color-status-pago-text);
+}
+
+[data-theme="dark"] .conexao-fora { color: #F0A3A3; }
+
+/* com o banco fora, os numeros da tela nao sao reais: esmaece e trava */
+.app-content.is-offline {
+  opacity: 0.3;
+  filter: blur(3px);
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 640px) {
+  .conexao-banner { margin: 1rem 1rem 0; }
+}

@@ -15,6 +15,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { formatMonth } from '@/lib/utils'
 import ExtratoReminder from '@/components/ExtratoReminder'
+import { useConexaoBanco, ConexaoBanner } from '@/components/ConexaoBanco'
 
 const navItems = [
   { href: '/dashboard',       icon: LayoutDashboard, label: 'Dashboard' },
@@ -37,6 +38,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { hidden, toggleHidden } = useHideValues()
   const { mes, ano, setMonth } = useMonth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const conexao = useConexaoBanco()
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
   useEffect(() => {
@@ -229,9 +231,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
         </header>
 
-        <ExtratoReminder />
+        <ConexaoBanner {...conexao} />
+        {conexao.estado !== 'fora' && <ExtratoReminder />}
 
-        <div className="app-content">
+        <div className={`app-content ${conexao.estado === 'fora' ? 'is-offline' : ''}`} aria-hidden={conexao.estado === 'fora'}>
           {children}
         </div>
       </main>
