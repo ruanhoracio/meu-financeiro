@@ -51,6 +51,27 @@ try {
     conferir(`tabela ${t} fechada na API generica`, (await req('/api/db', { token: eu, corpo: { tabela: t, acao: 'select' } })).status === 404)
   }
 
+  console.log('\nareas so do Ruan')
+  for (const tabela of ['projetos', 'tarefas', 'eventos', 'notas']) {
+    const pedir = (token, extra) => req('/api/db', { token, corpo: { tabela, ...extra } })
+    const id = `teste-${tabela}`
+    const linha = { projetos: { nome: 'x' }, tarefas: { titulo: 'x' }, eventos: { titulo: 'x', inicio: '2031-06-01T10:00' }, notas: { conteudo: 'x' } }[tabela]
+    const filtros = [{ col: 'id', op: 'eq', val: id }]
+    const criou = await pedir(eu, { acao: 'insert', valores: { id, ...linha } })
+    const dela = [
+      await pedir(criada.c.token, { acao: 'select' }),
+      await pedir(criada.c.token, { acao: 'insert', valores: { id: id + '-k', ...linha } }),
+      await pedir(criada.c.token, { acao: 'upsert', valores: { id, ...linha }, conflito: 'id' }),
+      await pedir(criada.c.token, { acao: 'update', valores: linha, filtros }),
+      await pedir(criada.c.token, { acao: 'delete', filtros }),
+    ]
+    conferir(`${tabela}: Karol nao le, cria, muda nem apaga`, criou.status === 200 && dela.every(r => r.status === 404 && r.c.data === null), dela.map(r => r.status).join(' '))
+    const ficou = await pedir(eu, { acao: 'select', filtros })
+    conferir(`${tabela}: a linha do Ruan segue la`, ficou.c.data?.length === 1)
+    await pedir(eu, { acao: 'delete', filtros })
+  }
+  conferir('nome herdado do JavaScript nao vira tabela', (await req('/api/db', { token: eu, corpo: { tabela: 'constructor', acao: 'select' } })).status === 404)
+
   console.log('\nsessao')
   const agora = Date.now(), dia = 86_400_000
   sql("UPDATE credenciais SET atualizado_em = '2026-01-01T00:00:00.000+00:00' WHERE dono = 'esposa'")

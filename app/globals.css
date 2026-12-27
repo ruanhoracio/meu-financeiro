@@ -2523,9 +2523,200 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--topo
 .btn-olho[aria-pressed="true"] circle { transform: scale(0.55); }
 /* campo de salario: aparece so enquanto esta sendo editado */
 .form-input.is-oculto:not(:focus) { -webkit-text-security: disc; }
-[data-oculto] .modal .form-input:not(:focus) { -webkit-text-security: disc; }
+[data-oculto] .modal :is(.form-input, .form-textarea):not(:focus) { -webkit-text-security: disc; }
 /* com o olho fechado a barra vira enfeite: nao mostra quanto foi usado */
 [data-oculto] :is(.progress-fill, .goal-bar-fill, .nb-limite-barra i) { width: 50% !important; }
 [data-oculto] :is(.goal-bar-fill, .nb-limite-barra i) { background: var(--navy-300, #7E9CC4) !important; }
 [data-oculto] .goal-pct { color: inherit !important; }
 @media (max-width: 760px) { .app-header .btn-icon { min-width: 44px; min-height: 44px; } }
+
+/* =============================================
+   MEU DIA — hoje, tarefas, agenda e notas
+   ============================================= */
+.header-area { font-weight: 500; color: var(--color-text); }
+.org-acoes { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.org-cor { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.org-ver { display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.4rem 0; font-size: 0.85rem; color: var(--color-text-muted); text-decoration: none; }
+.org-ver:hover { color: var(--color-text); }
+.org-excluir { margin-right: auto; color: var(--danger); }
+[data-theme="dark"] .org-excluir { color: #E28A8A; }
+.org-par { grid-template-columns: 1fr 1fr; }
+.org-nota { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.85rem; color: var(--color-text-secondary); }
+.org-nota svg { flex: none; }
+.org-nota.is-erro { color: var(--color-status-aguardando-text); }
+.modal-larga { max-width: 760px; }
+/* salvar fica sempre a vista, mesmo com o formulario comprido */
+form.modal .modal-footer { position: sticky; bottom: 0; z-index: 1; background: var(--color-bg-card); }
+[data-theme="dark"] form.modal .modal-footer { background: #0B1A2E; }
+[data-theme="dark"] :is(input, select, textarea) { color-scheme: dark; }
+[data-theme="dark"] .toast { background: #13263F; }
+
+/* adicionar rapido */
+.captura {
+  margin-bottom: 1.25rem; border: 1px solid var(--color-border); border-radius: 28px;
+  background: var(--color-bg-input); box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.captura:focus-within { border-color: var(--color-border-focus); box-shadow: 0 0 0 4px var(--color-primary-muted); }
+.captura-linha { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.4rem 0.4rem 1.35rem; }
+.captura-linha input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: none; color: var(--color-text); font: inherit; }
+.captura-linha input::placeholder { color: var(--color-text-muted); }
+.captura-linha .btn { width: 44px; height: 44px; flex: none; }
+.captura-leitura { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem; padding: 0 1rem 0.75rem 1.1rem; font-size: 0.8rem; color: var(--color-text-muted); }
+.captura-leitura span { padding-left: 0.35rem; }
+.captura-leitura button {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.8rem; border: 1px solid var(--color-border);
+  border-radius: var(--radius-full); background: none; color: var(--color-text-muted); font: inherit; cursor: pointer;
+}
+.captura-leitura button[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-text-on-primary); }
+.captura-leitura button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* hoje */
+.org-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+.org-numeros .kpi-head { display: flex; align-items: center; justify-content: space-between; color: var(--color-text-muted); }
+.org-numeros .is-alerta :is(.kpi-value, .kpi-head svg) { color: var(--color-status-aguardando); }
+.org-colunas { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.25rem; align-items: start; }
+.org-colunas > * { min-width: 0; }
+
+.semana-dia { display: flex; gap: 0.9rem; padding: 0.6rem 0; border-top: 1px solid var(--color-border); }
+.semana-dia > div { flex: 1; min-width: 0; align-self: center; }
+.semana-data {
+  flex: none; width: 48px; height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border: 0; border-radius: 16px; background: var(--color-primary-muted); color: var(--color-text); font: inherit; line-height: 1.15; cursor: pointer;
+}
+.semana-data small { font-size: 0.68rem; color: var(--color-text-muted); }
+.semana-data b { font-size: 1.05rem; font-weight: 500; }
+.semana-dia.is-hoje .semana-data, .semana-dia.is-hoje .semana-data small { background: var(--color-primary); color: var(--color-text-on-primary); }
+.semana-livre { font-size: 0.85rem; color: var(--color-text-muted); }
+.org-evento {
+  width: 100%; min-height: 36px; display: flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0; border: 0; background: none;
+  color: var(--color-text); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+}
+.org-evento time { flex: none; min-width: 2.6rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.org-evento span { min-width: 0; overflow-wrap: anywhere; }
+
+/* tarefas */
+.tarefa { display: flex; align-items: flex-start; border-top: 1px solid var(--color-border); }
+.nb-card-topo + .tarefa, .nb-card-topo + .semana-dia, .org-grupo + .tarefa { border-top: 0; }
+.tarefa-check { --anel: var(--color-text-muted); flex: none; width: 44px; height: 44px; margin-left: -11px; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+.tarefa-check i {
+  width: 22px; height: 22px; display: grid; place-items: center; border: 2px solid var(--anel); border-radius: 50%; color: transparent;
+  background: color-mix(in srgb, var(--anel) 12%, transparent); transition: background-color var(--transition), transform 220ms var(--ease-spring);
+}
+.tarefa-check:active i { transform: scale(0.82); }
+.tarefa-check.is-urgente { --anel: #DC4C4C; }
+.tarefa-check.is-alta { --anel: #E08A2B; }
+.tarefa-check.is-media { --anel: #4C86D9; }
+.tarefa-check[aria-pressed="true"] i { border-color: transparent; background: var(--color-status-pago); color: #fff; }
+@media (hover: hover) { .tarefa-check:hover i { color: var(--anel); } .tarefa-check[aria-pressed="true"]:hover i { color: #fff; } }
+.tarefa-corpo {
+  flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; padding: 0.65rem 0 0.65rem 0.25rem;
+  border: 0; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer;
+}
+.tarefa-corpo b { font-size: 0.95rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.tarefa-descricao { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; color: var(--color-text-muted); }
+.tarefa-corpo small, .nota small, .agenda-cartao small { display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; font-size: 0.78rem; color: var(--color-text-muted); }
+:is(.tarefa-corpo, .nota, .agenda-cartao) small span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.tarefa-corpo .is-atrasada { color: var(--color-status-aguardando-text); font-weight: 500; }
+.tarefa.is-feita .tarefa-corpo b, .org-sub.is-feita > span { color: var(--color-text-muted); }
+.tarefa.is-feita .tarefa-corpo b { text-decoration: line-through; }
+:is(.tarefa-check, .tarefa-corpo, .semana-data, .org-evento, .agenda-toque, .agenda-item, .agenda-cartao, .nota):focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; border-radius: 12px; }
+
+.org-filtros { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.org-filtros .dash-abas { margin-bottom: 0; }
+.org-filtros .dash-abas small { opacity: 0.75; }
+.org-busca { position: relative; flex: 1; min-width: 200px; max-width: 340px; }
+.org-busca svg { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); pointer-events: none; }
+.org-busca .form-input { width: 100%; padding-left: 2.6rem; border-radius: var(--radius-full); }
+.org-chips { margin-bottom: 1.25rem; }
+.org-chips button { display: inline-flex; align-items: center; gap: 0.4rem; }
+.org-grupos { display: flex; flex-direction: column; gap: 1.25rem; }
+.org-grupo { display: flex; align-items: center; gap: 0.5rem; min-height: 36px; border-bottom: 1px solid var(--color-border); }
+.org-grupo h3 { font-size: 1rem; font-weight: 500; color: var(--color-text); }
+.org-grupo small { color: var(--color-text-muted); }
+.org-grupo.is-atrasada h3 { color: var(--color-status-aguardando-text); }
+.org-grupo .btn { margin-left: auto; }
+
+.org-prioridades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.org-prioridades button {
+  --anel: var(--color-text-muted); min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 0.4rem; border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); background: none; color: var(--color-text-secondary); font: inherit; font-size: 0.85rem; cursor: pointer;
+}
+.org-prioridades i { width: 9px; height: 9px; border-radius: 50%; background: var(--anel); }
+.org-prioridades .is-urgente { --anel: #DC4C4C; }
+.org-prioridades .is-alta { --anel: #E08A2B; }
+.org-prioridades .is-media { --anel: #4C86D9; }
+.org-prioridades button[aria-pressed="true"] { border-color: var(--anel); background: color-mix(in srgb, var(--anel) 14%, transparent); color: var(--color-text); font-weight: 500; }
+
+.org-sub { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; border-bottom: 1px solid var(--color-border); font-size: 0.9rem; color: var(--color-text); }
+.org-sub > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.org-sub-nova { display: flex; gap: 0.5rem; }
+.org-sub-nova .form-input { flex: 1; min-width: 0; }
+.org-sub-nova .btn { flex: none; }
+.org-cores { display: flex; gap: 0.5rem; }
+.org-cores button { width: 32px; height: 32px; border: 0; border-radius: 50%; cursor: pointer; }
+.org-cores button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text); }
+
+/* agenda */
+.agenda-ano { color: var(--color-text-muted); }
+.agenda-nav { display: flex; align-items: center; gap: 0.25rem; }
+.agenda { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.25rem; align-items: start; }
+.agenda-mes { padding: 1rem; }
+.agenda-semana, .agenda-grade { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.agenda-semana span { padding: 0.4rem 0 0.6rem; text-align: center; font-size: 0.78rem; color: var(--color-text-muted); }
+.agenda-dia {
+  position: relative; min-height: 108px; display: flex; flex-direction: column; gap: 3px; padding: 5px;
+  border: 1px solid transparent; border-top-color: var(--color-border); transition: background-color var(--transition);
+}
+.agenda-toque { position: absolute; inset: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.agenda-dia > b { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font-size: 0.85rem; font-weight: 500; color: var(--color-text); pointer-events: none; }
+.agenda-dia:is(.is-escolhido, .is-alvo) { border-color: var(--color-primary); border-radius: 14px; background: var(--color-primary-muted); }
+.agenda-dia.is-fora > :is(b, .agenda-item, .agenda-pontos) { opacity: 0.4; }
+.agenda-dia.is-hoje > b { background: var(--color-primary); color: var(--color-text-on-primary); }
+.agenda-item {
+  position: relative; display: flex; gap: 0.3rem; padding: 3px 6px; border: 0; border-radius: 7px; background: color-mix(in srgb, var(--cor) 18%, transparent);
+  color: var(--color-text); font: inherit; font-size: 0.74rem; line-height: 1.35; text-align: left; cursor: pointer;
+}
+.agenda-item time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.agenda-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-mais { padding-left: 6px; font-size: 0.72rem; color: var(--color-text-muted); pointer-events: none; }
+.agenda-pontos { display: none; }
+.agenda-lista { display: flex; flex-direction: column; gap: 0.6rem; }
+.agenda-lista .nb-card-topo { margin-bottom: 0.25rem; }
+.agenda-cartao {
+  display: flex; flex-direction: column; gap: 0.3rem; padding: 0.8rem 1rem; border: 0; border-radius: 16px;
+  background: color-mix(in srgb, var(--cor) 14%, transparent); color: var(--color-text); font: inherit; text-align: left; cursor: pointer;
+}
+.agenda-cartao b { font-weight: 500; overflow-wrap: anywhere; }
+
+/* notas */
+.notas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1rem; }
+.nota { display: flex; flex-direction: column; gap: 0.6rem; min-height: 170px; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }
+.nota b { font-size: 1.05rem; font-weight: 500; overflow-wrap: anywhere; }
+.nota p {
+  flex: 1; margin: 0; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: 0.88rem; line-height: 1.5; color: var(--color-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.nota-titulo { font-size: 1.2rem; font-weight: 500; }
+.nota-texto { min-height: 42vh; line-height: 1.6; resize: vertical; }
+
+@media (max-width: 1100px) {
+  .org-colunas, .agenda { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .org-numeros { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .org-filtros .dash-abas { width: 100%; }
+  .org-filtros .dash-abas button { flex: 1; padding: 0.6rem 0.25rem; white-space: nowrap; }
+  .org-busca { max-width: none; flex-basis: 100%; }
+  .org-chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; }
+  .org-chips::-webkit-scrollbar { display: none; }
+  .org-chips button { flex: none; min-height: 40px; }
+  /* no celular o mes mostra pontos, e a lista do dia vem logo abaixo */
+  .agenda-mes { padding: 0.75rem 0.5rem; }
+  .agenda-dia { min-height: 54px; align-items: center; gap: 2px; padding: 4px 0; }
+  .agenda-item, .agenda-mais { display: none; }
+  .agenda-pontos { display: flex; gap: 3px; height: 6px; pointer-events: none; }
+  .agenda-pontos i { width: 6px; height: 6px; border-radius: 50%; }
+  form.modal { padding-bottom: 0; }
+  form.modal .modal-footer { padding-bottom: calc(1rem + var(--base)); }
+}

@@ -72,10 +72,10 @@ async function api(request: Request, env: Env, rota: string): Promise<Response> 
   const dono = sessao.dono
 
   if (rota === '/api/db' && metodo === 'POST') {
-    return json({ data: await executar(env.DB, await lerJson<Pedido>(request)), error: null })
+    return json({ data: await executar(env.DB, await lerJson<Pedido>(request), dono), error: null })
   }
   if (rota === '/api/rpc/salvar_cofrinho' && metodo === 'POST') {
-    return json({ data: await salvarCofrinho(env.DB, await lerJson(request)), error: null })
+    return json({ data: await salvarCofrinho(env.DB, await lerJson(request), dono), error: null })
   }
   if (rota === '/api/auth/senha' && metodo === 'POST') {
     return json(await trocarSenha(env, dono, await lerJson(request)))

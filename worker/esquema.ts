@@ -10,6 +10,8 @@ export interface Tabela {
   idAuto: boolean
   /** colunas preenchidas com o instante atual quando ausentes na insercao */
   agora: string[]
+  /** tabela de um perfil so: para o outro, e como se nao existisse */
+  so?: 'eu' | 'esposa'
 }
 
 export const TABELAS: Record<string, Tabela> = {
@@ -63,6 +65,42 @@ export const TABELAS: Record<string, Tabela> = {
     },
     idAuto: true,
     agora: ['created_at'],
+  },
+
+  // ---- vida e trabalho do Ruan (migrations/0005) ----
+  projetos: {
+    colunas: { id: 'text', nome: 'text', tipo: 'text', cor: 'text', ativo: 'bool', meta_videos_mensal: 'int' },
+    idAuto: true,
+    agora: [],
+    so: 'eu',
+  },
+  tarefas: {
+    colunas: {
+      id: 'text', titulo: 'text', descricao: 'text', projeto_id: 'text', prazo: 'date', prioridade: 'text',
+      status: 'text', recorrencia: 'text', parent_id: 'text', etiquetas: 'json', ordem: 'int',
+      concluida_em: 'ts', criado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['criado_em'],
+    so: 'eu',
+  },
+  eventos: {
+    colunas: {
+      id: 'text', titulo: 'text', inicio: 'date', fim: 'date', local: 'text', recorrencia: 'text',
+      projeto_id: 'text', origem: 'text', criado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['criado_em'],
+    so: 'eu',
+  },
+  notas: {
+    colunas: {
+      id: 'text', titulo: 'text', conteudo: 'text', tags: 'json', projeto_id: 'text',
+      criado_em: 'ts', atualizado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['criado_em', 'atualizado_em'],
+    so: 'eu',
   },
 }
 

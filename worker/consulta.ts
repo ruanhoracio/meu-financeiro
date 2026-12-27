@@ -4,6 +4,7 @@
 // contra worker/esquema.ts; valores entram so como parametros.
 
 import { TABELAS, ErroApi, agoraIso, codificar, decodificar } from './esquema'
+import type { Dono } from './auth'
 
 type Op = 'eq' | 'neq'
 
@@ -27,9 +28,9 @@ type Linha = Record<string, unknown>
 // SQLite nao tem: 'Água' vem junto de 'A', e nao depois de 'Z'.
 const collator = new Intl.Collator('pt-BR')
 
-function exigirTabela(nome: string) {
-  const tabela = TABELAS[nome]
-  if (!tabela) throw new ErroApi(404, '42P01', `relation "${nome}" does not exist`)
+function exigirTabela(nome: string, dono: Dono) {
+  const tabela = Object.hasOwn(TABELAS, nome) ? TABELAS[nome] : undefined
+  if (!tabela || (tabela.so && tabela.so !== dono)) throw new ErroApi(404, '42P01', `relation "${nome}" does not exist`)
   return tabela
 }
 
@@ -222,8 +223,9 @@ async function apagar(db: D1Database, p: Pedido): Promise<Linha[] | null> {
   return p.retornar ? results.map(l => decodificar(p.tabela, l)) : null
 }
 
-export async function executar(db: D1Database, p: Pedido): Promise<Linha[] | null> {
-  exigirTabela(p.tabela)
+/** `dono` e o perfil da sessao, nunca algo que veio no pedido. */
+export async function executar(db: D1Database, p: Pedido, dono: Dono): Promise<Linha[] | null> {
+  exigirTabela(p.tabela, dono)
   try {
     switch (p.acao) {
       case 'select': return await selecionar(db, p)
@@ -239,7 +241,7 @@ export async function executar(db: D1Database, p: Pedido): Promise<Linha[] | nul
 }
 
 /** Equivalente a funcao salvar_cofrinho do Supabase: cria ou edita. */
-export async function salvarCofrinho(db: D1Database, a: Record<string, unknown>): Promise<Linha[]> {
+export async function salvarCofrinho(db: D1Database, a: Record<string, unknown>, dono: Dono): Promise<Linha[]> {
   const campos = {
     nome: a.p_nome,
     icone: a.p_icone ?? '🏆',
@@ -251,12 +253,12 @@ export async function salvarCofrinho(db: D1Database, a: Record<string, unknown>)
   if (a.p_id === null || a.p_id === undefined) {
     const criado = await executar(db, {
       tabela: 'cofrinhos', acao: 'insert', valores: { ...campos, valor_atual: 0 }, retornar: true,
-    })
+    }, dono)
     return criado ?? []
   }
   const editado = await executar(db, {
     tabela: 'cofrinhos', acao: 'update', valores: campos,
     filtros: [{ col: 'id', op: 'eq', val: a.p_id }], retornar: true,
-  })
+  }, dono)
   return editado ?? []
 }

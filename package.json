@@ -14,6 +14,7 @@
     "migrar": "node scripts/migrar-dados.mjs",
     "paridade": "node --no-warnings scripts/paridade.mjs",
     "teste:escrita": "node --no-warnings scripts/teste-escrita.mjs",
+    "teste:organizacao": "node --no-warnings scripts/teste-organizacao.mjs",
     "teste:seguranca": "node --no-warnings scripts/teste-seguranca.mjs"
   },
   "dependencies": {
