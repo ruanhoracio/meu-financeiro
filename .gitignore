@@ -47,3 +47,6 @@ next-env.d.ts
 /out/
 .wrangler/
 .dev.vars
+
+# copias dos dados (financas reais): nunca vao para o git
+/backups/
