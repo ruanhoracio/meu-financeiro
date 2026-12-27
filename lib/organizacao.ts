@@ -9,7 +9,7 @@
 
 export type Prioridade = 'urgente' | 'alta' | 'media' | 'baixa'
 
-export type Projeto = { id: string; nome: string; tipo: string; cor: string; ativo: boolean }
+export type Projeto = { id: string; nome: string; tipo: string; cor: string; ativo: boolean; meta_videos_mensal: number }
 
 export type Tarefa = {
   id: string

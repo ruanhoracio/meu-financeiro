@@ -11,20 +11,27 @@ import {
   Moon, Sun, Menu, X, ChevronLeft, ChevronRight,
   UserCog, Briefcase, WalletCards, Wallet, ChevronDown,
   Sunrise, ListChecks, CalendarDays, StickyNote, CalendarCheck,
+  Clapperboard, Film, PackageCheck, Megaphone, Link2,
 } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { Fragment, useState, useEffect } from 'react'
 import { Logo } from '@/components/Marca'
 import { supabase } from '@/lib/supabase'
 import { formatMonth } from '@/lib/utils'
 import SenhaForteObrigatoria from '@/components/SenhaForteObrigatoria'
 import { useConexaoBanco, ConexaoBanner } from '@/components/ConexaoBanco'
 
-// Areas do mylife. Meu dia e so do Ruan (a API recusa o outro perfil).
 const meuDia = [
   { href: '/hoje',    icon: Sunrise,      label: 'Hoje' },
   { href: '/tarefas', icon: ListChecks,   label: 'Tarefas' },
   { href: '/agenda',  icon: CalendarDays, label: 'Agenda' },
   { href: '/notas',   icon: StickyNote,   label: 'Notas' },
+]
+
+const trabalho = [
+  { href: '/pipeline',  icon: Film,         label: 'Pipeline' },
+  { href: '/entregas',  icon: PackageCheck, label: 'Entregas' },
+  { href: '/conteudos', icon: Megaphone,    label: 'Conteúdos' },
+  { href: '/links',     icon: Link2,        label: 'Links' },
 ]
 
 const financeiro = [
@@ -37,6 +44,13 @@ const financeiro = [
   { href: '/historico',       icon: Clock,            label: 'Histórico' },
   { href: '/cofrinhos',       icon: PiggyBank,        label: 'Cofrinhos de Metas' },
   { href: '/resumo',          icon: FileBarChart,     label: 'Resumo do Mês' },
+]
+
+// Areas do mylife. As que tem `so` sao de um perfil: a API recusa o outro.
+const areas = [
+  { nome: 'Meu dia',        icon: CalendarCheck, itens: meuDia,     so: 'eu' },
+  { nome: 'Trabalho',       icon: Clapperboard,  itens: trabalho,   so: 'eu' },
+  { nome: 'Meu Financeiro', icon: Wallet,        itens: financeiro, so: null },
 ]
 
 // Barra de baixo no celular: o que mais se usa. O resto fica em Menu.
@@ -54,10 +68,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { hidden, toggleHidden } = useHideValues()
   const { mes, ano, setMonth } = useMonth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [financeiroAberto, setFinanceiroAberto] = useState(true)
-  const [diaAberto, setDiaAberto] = useState(true)
-  const noDia = meuDia.some(i => i.href === pathname)
-  const noFinanceiro = financeiro.some(i => i.href === pathname)
+  const [fechadas, setFechadas] = useState<string[]>([])
+  const areaAtual = areas.find(a => a.itens.some(i => i.href === pathname))
+  const pessoal = areaAtual?.so ? areaAtual : null
   const conexao = useConexaoBanco()
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
@@ -137,20 +150,20 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
-          {user?.dono === 'eu' && (
-            <>
+          {areas.filter(a => !a.so || a.so === user?.dono).map(area => (
+            <Fragment key={area.nome}>
               <button
-                className={`nav-area ${noDia ? 'is-atual' : ''}`}
-                aria-expanded={diaAberto}
-                onClick={() => setDiaAberto(v => !v)}
+                className={`nav-area ${area === areaAtual ? 'is-atual' : ''}`}
+                aria-expanded={!fechadas.includes(area.nome)}
+                onClick={() => setFechadas(f => (f.includes(area.nome) ? f.filter(n => n !== area.nome) : [...f, area.nome]))}
               >
-                <CalendarCheck size={18} />
-                Meu dia
+                <area.icon size={18} />
+                {area.nome}
                 <ChevronDown size={16} className="nav-area-seta" />
               </button>
-              {diaAberto && (
+              {!fechadas.includes(area.nome) && (
                 <div className="nav-sub">
-                  {meuDia.map(item => (
+                  {area.itens.map(item => (
                     <Link
                       key={item.href}
                       href={item.href}
@@ -163,32 +176,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   ))}
                 </div>
               )}
-            </>
-          )}
-          <button
-            className={`nav-area ${noFinanceiro ? 'is-atual' : ''}`}
-            aria-expanded={financeiroAberto}
-            onClick={() => setFinanceiroAberto(v => !v)}
-          >
-            <Wallet size={18} />
-            Meu Financeiro
-            <ChevronDown size={16} className="nav-area-seta" />
-          </button>
-          {financeiroAberto && (
-            <div className="nav-sub">
-              {financeiro.map(item => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`nav-item ${pathname === item.href ? 'active' : ''}`}
-                  onClick={() => setSidebarOpen(false)}
-                >
-                  <item.icon size={17} className="nav-icon" />
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          )}
+            </Fragment>
+          ))}
           <Link
             href="/perfil"
             className={`nav-item ${pathname === '/perfil' ? 'active' : ''}`}
@@ -269,7 +258,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </button>
 
           {/* mes e perfil sao filtros das financas */}
-          {noDia ? <span className="header-area">Meu dia</span> : <div className="month-selector">
+          {pessoal ? <span className="header-area">{pessoal.nome}</span> : <div className="month-selector">
             <button onClick={prevMonth} className="month-btn" aria-label="Mês anterior">
               <ChevronLeft size={16} />
             </button>
@@ -279,7 +268,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </button>
           </div>}
 
-          {showViewSwitcher && !noDia && (
+          {showViewSwitcher && !pessoal && (
             <div className="view-switcher" role="group" aria-label="Selecionar visão">
               {(['eu', 'esposa', 'conjunto'] as const).map(v => (
                 <button
@@ -328,7 +317,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </main>
 
       <nav className="barra-app" aria-label="Atalhos">
-        {(noDia ? meuDia : atalhos).map(a => (
+        {(pessoal?.itens ?? atalhos).map(a => (
           <Link key={a.href} href={a.href} className={pathname === a.href ? 'is-atual' : ''} aria-current={pathname === a.href ? 'page' : undefined}>
             <a.icon size={20} />
             {a.label}

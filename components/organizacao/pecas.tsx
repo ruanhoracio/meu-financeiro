@@ -54,7 +54,7 @@ export function Rodape({ aoExcluir, aoFechar, salvando, podeSalvar = true }: {
   )
 }
 
-function CampoProjeto({ org, valor, mudar }: { org: Organizacao; valor: string; mudar: (v: string) => void }) {
+export function CampoProjeto({ org, valor, mudar }: { org: Organizacao; valor: string; mudar: (v: string) => void }) {
   const { maskTexto } = useHideValues()
   // um cliente arquivado continua aparecendo em quem ja era dele
   const lista = org.projetos.filter(p => p.ativo || p.id === valor)

@@ -14,6 +14,8 @@ interface __BaseEnv_Env {
 	PLUGGY_ESPOSA_CLIENT_ID: string;
 	PLUGGY_ESPOSA_CLIENT_SECRET: string;
 	PLUGGY_ESPOSA_ITEM_ID: string;
+	ZERNIO_API_KEY?: string;
+	ZERNIO_BASE_URL?: string;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

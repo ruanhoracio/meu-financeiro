@@ -9,6 +9,7 @@ import { ErroApi, agoraIso } from './esquema'
 import { executar, salvarCofrinho, type Pedido } from './consulta'
 import { autenticar, entrar, estado, exigirSenhaRecente, trocarSenha } from './auth'
 import { apiBanco, tick } from './pluggy'
+import { apiTrabalho } from './trabalho'
 
 const AVATAR_MAX = 1024 * 1024
 
@@ -76,6 +77,9 @@ async function api(request: Request, env: Env, rota: string): Promise<Response> 
   }
   if (rota === '/api/rpc/salvar_cofrinho' && metodo === 'POST') {
     return json({ data: await salvarCofrinho(env.DB, await lerJson(request), dono), error: null })
+  }
+  if (rota.startsWith('/api/rpc/') && metodo === 'POST') {
+    return json({ data: await apiTrabalho(env, rota.slice('/api/rpc/'.length), await lerJson(request), dono), error: null })
   }
   if (rota === '/api/auth/senha' && metodo === 'POST') {
     return json(await trocarSenha(env, dono, await lerJson(request)))

@@ -102,6 +102,47 @@ export const TABELAS: Record<string, Tabela> = {
     agora: ['criado_em', 'atualizado_em'],
     so: 'eu',
   },
+
+  // ---- trabalho do Ruan (migrations/0006) ----
+  // video e entrega sao gravados por worker/trabalho.ts, que mantem os dois juntos
+  videos: {
+    colunas: {
+      id: 'text', titulo: 'text', projeto_id: 'text', formato: 'text', estagio: 'text', prazo: 'date',
+      estimativa_horas: 'dec', horas_reais: 'dec', aguardando: 'text', link_bruto: 'text', link_entrega: 'text',
+      instrucoes: 'text', rodadas_alteracao: 'int', movido_em: 'ts', entregue_em: 'ts', criado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['movido_em', 'criado_em'],
+    so: 'eu',
+  },
+  entregas_mensais: {
+    colunas: {
+      id: 'text', titulo: 'text', formato: 'text', concluido: 'bool', mes: 'int', ano: 'int',
+      projeto_id: 'text', video_id: 'text', criado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['criado_em'],
+    so: 'eu',
+  },
+  conteudos: {
+    colunas: {
+      id: 'text', titulo: 'text', roteiro: 'text', status: 'text', canais: 'json', data: 'date', link: 'text',
+      ordem: 'int', zernio_post_id: 'text', zernio_status: 'text', sincronizado_em: 'ts',
+      criado_em: 'ts', atualizado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['criado_em', 'atualizado_em'],
+    so: 'eu',
+  },
+  links: {
+    colunas: {
+      id: 'text', url: 'text', titulo: 'text', descricao: 'text', colecao: 'text', favorito: 'bool',
+      ordem: 'int', tags: 'json', criado_em: 'ts',
+    },
+    idAuto: true,
+    agora: ['criado_em'],
+    so: 'eu',
+  },
 }
 
 /** Instante atual no mesmo formato que o Supabase devolvia. */

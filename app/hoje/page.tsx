@@ -5,17 +5,20 @@ import { AlertCircle, CalendarDays, CheckCircle2, ChevronRight, ListChecks } fro
 import AppLayout from '@/components/layout/AppLayout'
 import Captura from '@/components/organizacao/Captura'
 import { Carregando, LinhaTarefa, ModalEvento, ModalTarefa, Toast } from '@/components/organizacao/pecas'
+import { ModalVideo, VideosDeHoje } from '@/components/organizacao/trabalho'
 import { diaDaTarefa, feita, feitaEm, useOrganizacao } from '@/components/organizacao/useOrganizacao'
 import { useAuth } from '@/contexts/AuthContext'
 import { useHideValues } from '@/contexts/HideValuesContext'
 import { DIAS, ORDEM_PRIORIDADE, aconteceEm, deDia, diaPorExtenso, horaDe, ocorrencias, somarDias, type Evento, type Tarefa } from '@/lib/organizacao'
+import type { Video } from '@/lib/trabalho'
 
 export default function HojePage() {
   const { user } = useAuth()
   const { maskTexto } = useHideValues()
-  const org = useOrganizacao(['tarefas', 'eventos'])
+  const org = useOrganizacao(['tarefas', 'eventos', 'videos', 'entregas'])
   const { hoje, tarefas, eventos } = org
   const [tarefa, setTarefa] = useState<Tarefa | null>(null)
+  const [video, setVideo] = useState<Video | null>(null)
   const [evento, setEvento] = useState<{ evento: Evento | null; dia: string } | null>(null)
 
   const semana = useMemo(() => {
@@ -64,12 +67,18 @@ export default function HojePage() {
           </div>
 
           <div className="org-colunas">
+            <div className="org-pilha">
             <section className="nb-card">
               <div className="nb-card-topo"><h3>Tarefas</h3><Link href="/tarefas" className="org-ver">Ver todas <ChevronRight size={14} /></Link></div>
               {paraHoje.map(t => <LinhaTarefa key={t.id} org={org} tarefa={t} aoAbrir={setTarefa} />)}
               {paraHoje.length === 0 && <p className="nb-vazio">{feitasHoje.length + repetidasHoje.length ? 'Tudo feito por hoje.' : 'Nenhuma tarefa para hoje.'}</p>}
               {feitasHoje.map(t => <LinhaTarefa key={t.id} org={org} tarefa={t} aoAbrir={setTarefa} />)}
             </section>
+            <section className="nb-card">
+              <div className="nb-card-topo"><h3>Vídeos</h3><Link href="/pipeline" className="org-ver">Abrir o Pipeline <ChevronRight size={14} /></Link></div>
+              <VideosDeHoje org={org} aoAbrir={setVideo} />
+            </section>
+            </div>
 
             <section className="nb-card">
               <div className="nb-card-topo"><h3>Agenda da semana</h3><Link href="/agenda" className="org-ver">Ver o mês <ChevronRight size={14} /></Link></div>
@@ -96,6 +105,7 @@ export default function HojePage() {
       )}
 
       {tarefa && <ModalTarefa org={org} tarefa={tarefa} aoFechar={() => setTarefa(null)} />}
+      {video && <ModalVideo org={org} video={video} aoFechar={() => setVideo(null)} />}
       {evento && <ModalEvento org={org} evento={evento.evento} dia={evento.dia} aoFechar={() => setEvento(null)} />}
       <Toast toast={org.toast} />
     </AppLayout>

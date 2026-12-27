@@ -15,7 +15,8 @@
     "paridade": "node --no-warnings scripts/paridade.mjs",
     "teste:escrita": "node --no-warnings scripts/teste-escrita.mjs",
     "teste:organizacao": "node --no-warnings scripts/teste-organizacao.mjs",
-    "teste:seguranca": "node --no-warnings scripts/teste-seguranca.mjs"
+    "teste:seguranca": "node --no-warnings scripts/teste-seguranca.mjs",
+    "teste:trabalho": "node --no-warnings scripts/teste-trabalho.mjs"
   },
   "dependencies": {
     "date-fns": "^4.4.0",

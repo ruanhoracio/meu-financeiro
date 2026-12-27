@@ -52,10 +52,10 @@ try {
   }
 
   console.log('\nareas so do Ruan')
-  for (const tabela of ['projetos', 'tarefas', 'eventos', 'notas']) {
+  for (const tabela of ['projetos', 'tarefas', 'eventos', 'notas', 'videos', 'entregas_mensais', 'conteudos', 'links']) {
     const pedir = (token, extra) => req('/api/db', { token, corpo: { tabela, ...extra } })
     const id = `teste-${tabela}`
-    const linha = { projetos: { nome: 'x' }, tarefas: { titulo: 'x' }, eventos: { titulo: 'x', inicio: '2031-06-01T10:00' }, notas: { conteudo: 'x' } }[tabela]
+    const linha = { projetos: { nome: 'x' }, tarefas: { titulo: 'x' }, eventos: { titulo: 'x', inicio: '2031-06-01T10:00' }, notas: { conteudo: 'x' }, videos: { titulo: 'x' }, entregas_mensais: { titulo: 'x', mes: 6, ano: 2031 }, conteudos: { titulo: 'x' }, links: { url: 'https://x.test' } }[tabela]
     const filtros = [{ col: 'id', op: 'eq', val: id }]
     const criou = await pedir(eu, { acao: 'insert', valores: { id, ...linha } })
     const dela = [
@@ -69,6 +69,10 @@ try {
     const ficou = await pedir(eu, { acao: 'select', filtros })
     conferir(`${tabela}: a linha do Ruan segue la`, ficou.c.data?.length === 1)
     await pedir(eu, { acao: 'delete', filtros })
+  }
+  for (const rpc of ['salvar_video', 'salvar_entrega', 'info_link', 'sincronizar_conteudos']) {
+    const r = await req(`/api/rpc/${rpc}`, { token: criada.c.token, corpo: { titulo: 'x', mes: 6, ano: 2031, url: 'https://x.test' } })
+    conferir(`${rpc}: nao existe para a Karol`, r.status === 404 && r.c.data === null, String(r.status))
   }
   conferir('nome herdado do JavaScript nao vira tabela', (await req('/api/db', { token: eu, corpo: { tabela: 'constructor', acao: 'select' } })).status === 404)
 

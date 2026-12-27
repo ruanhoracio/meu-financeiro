@@ -107,7 +107,7 @@ function comPadroes(tabela: string, linha: Linha): Linha {
   return completa
 }
 
-function traduzirErro(e: unknown): ErroApi {
+export function traduzirErro(e: unknown): ErroApi {
   if (e instanceof ErroApi) return e
   const msg = e instanceof Error ? e.message : String(e)
   if (msg.includes('UNIQUE constraint failed')) return new ErroApi(409, '23505', msg)

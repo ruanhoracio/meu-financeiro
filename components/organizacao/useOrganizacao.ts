@@ -4,13 +4,30 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { hojeDia, paraDia, proximaOcorrencia, rotuloDia, type Evento, type Nota, type Projeto, type Tarefa } from '@/lib/organizacao'
+import type { Conteudo, Entrega, LinkUtil, Video } from '@/lib/trabalho'
 
-type Parte = 'tarefas' | 'eventos' | 'notas'
+type Dados = {
+  projetos: Projeto[]; tarefas: Tarefa[]; eventos: Evento[]; notas: Nota[]
+  videos: Video[]; entregas: Entrega[]; conteudos: Conteudo[]; links: LinkUtil[]
+}
+type Parte = Exclude<keyof Dados, 'projetos'>
 type Resultado = { data: any; error: { message: string } | null }
 
+const VAZIO: Dados = { projetos: [], tarefas: [], eventos: [], notas: [], videos: [], entregas: [], conteudos: [], links: [] }
+const LEITURA: Record<keyof Dados, { tabela: string; ordem: string; crescente: boolean }> = {
+  projetos: { tabela: 'projetos', ordem: 'nome', crescente: true },
+  tarefas: { tabela: 'tarefas', ordem: 'criado_em', crescente: false },
+  eventos: { tabela: 'eventos', ordem: 'inicio', crescente: true },
+  notas: { tabela: 'notas', ordem: 'atualizado_em', crescente: false },
+  videos: { tabela: 'videos', ordem: 'criado_em', crescente: false },
+  entregas: { tabela: 'entregas_mensais', ordem: 'criado_em', crescente: true },
+  conteudos: { tabela: 'conteudos', ordem: 'data', crescente: true },
+  links: { tabela: 'links', ordem: 'ordem', crescente: true },
+}
+
 /**
- * Dados de Hoje, Tarefas, Agenda e Notas. Estas telas sao so do Ruan: quem
- * recusa de verdade e a API; aqui o outro perfil so volta para as financas.
+ * Dados de Meu dia e Trabalho. Estas telas sao so do Ruan: quem recusa de
+ * verdade e a API; aqui o outro perfil so volta para as financas.
  */
 export function useOrganizacao(partes: Parte[]) {
   const { user, loading } = useAuth()
@@ -18,10 +35,7 @@ export function useOrganizacao(partes: Parte[]) {
   const liberado = user?.dono === 'eu'
   const quais = partes.join(',')
 
-  const [projetos, setProjetos] = useState<Projeto[]>([])
-  const [tarefas, setTarefas] = useState<Tarefa[]>([])
-  const [eventos, setEventos] = useState<Evento[]>([])
-  const [notas, setNotas] = useState<Nota[]>([])
+  const [dados, setDados] = useState<Dados>(VAZIO)
   const [carregando, setCarregando] = useState(true)
   const [hoje, setHoje] = useState(hojeDia)
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' | 'info' } | null>(null)
@@ -41,19 +55,14 @@ export function useOrganizacao(partes: Parte[]) {
 
   const recarregar = useCallback(async () => {
     setHoje(hojeDia())
-    const quer = quais.split(',')
-    const [p, t, e, n]: (Resultado | null)[] = await Promise.all([
-      supabase.from('projetos').select('*').order('nome'),
-      quer.includes('tarefas') ? supabase.from('tarefas').select('*').order('criado_em', { ascending: false }) : null,
-      quer.includes('eventos') ? supabase.from('eventos').select('*').order('inicio') : null,
-      quer.includes('notas') ? supabase.from('notas').select('*').order('atualizado_em', { ascending: false }) : null,
-    ])
+    const ler = ['projetos', ...quais.split(',')] as (keyof Dados)[]
+    const lidos: Resultado[] = await Promise.all(ler.map(parte => {
+      const { tabela, ordem, crescente } = LEITURA[parte]
+      return supabase.from(tabela).select('*').order(ordem, { ascending: crescente })
+    }))
     // se uma leitura falhar, fica na tela o que ja estava nela
-    if (p?.data) setProjetos(p.data)
-    if (t?.data) setTarefas(t.data)
-    if (e?.data) setEventos(e.data)
-    if (n?.data) setNotas(n.data)
-    const falha = [p, t, e, n].find(r => r?.error)
+    setDados(d => ({ ...d, ...Object.fromEntries(ler.flatMap((parte, i) => (lidos[i].data ? [[parte, lidos[i].data]] : []))) }))
+    const falha = lidos.find(r => r.error)
     if (falha) avisar('Não consegui carregar tudo. Confira a conexão.', 'error')
     setCarregando(false)
   }, [quais, avisar])
@@ -76,6 +85,11 @@ export function useOrganizacao(partes: Parte[]) {
     return !error
   }, [avisar, recarregar])
 
+  /** Muda so na tela, para a resposta ao toque ser imediata. */
+  const mexer = useCallback((parte: keyof Dados, id: string, mudanca: Record<string, unknown>) => {
+    setDados(d => ({ ...d, [parte]: (d[parte] as { id: string }[]).map(x => (x.id === id ? { ...x, ...mudanca } : x)) }))
+  }, [])
+
   /** Marca ou desmarca. A que se repete vai para a proxima data em vez de sumir. */
   const concluir = useCallback(async (t: Tarefa) => {
     const feita = t.status === 'concluida'
@@ -88,9 +102,11 @@ export function useOrganizacao(partes: Parte[]) {
     } else {
       mudanca = { status: feita ? 'aberta' : 'concluida', concluida_em: feita ? null : new Date().toISOString() }
     }
-    setTarefas(lista => lista.map(x => (x.id === t.id ? { ...x, ...mudanca } : x)))
+    mexer('tarefas', t.id, mudanca)
     return gravar(supabase.from('tarefas').update(mudanca).eq('id', t.id), msg)
-  }, [gravar, hoje])
+  }, [gravar, mexer, hoje])
+
+  const { projetos } = dados
 
   const projetoDe = useMemo(() => {
     const mapa = new Map(projetos.map(p => [p.id, p]))
@@ -99,8 +115,8 @@ export function useOrganizacao(partes: Parte[]) {
   const projetosAtivos = useMemo(() => projetos.filter(p => p.ativo), [projetos])
 
   return {
-    liberado, carregando, hoje, toast, avisar, recarregar, gravar, concluir,
-    projetos, projetosAtivos, projetoDe, tarefas, eventos, notas,
+    liberado, carregando, hoje, toast, avisar, recarregar, gravar, mexer, concluir,
+    ...dados, projetosAtivos, projetoDe,
   }
 }
 
