@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
 import { useAuth } from '@/contexts/AuthContext'
+import { useHideValues } from '@/contexts/HideValuesContext'
 import { useTheme } from '@/contexts/ThemeContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -11,6 +12,7 @@ import type { Cofrinho, AporteCofrinho } from '@/lib/database.types'
 
 export default function CofrinhosPage() {
   const { user, loading } = useAuth()
+  const { mask } = useHideValues()
   const { theme } = useTheme()
   const router = useRouter()
   const [cofrinhos, setCofrinhos] = useState<Cofrinho[]>([])
@@ -266,11 +268,11 @@ export default function CofrinhosPage() {
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.875rem' }}>
                   <div>
                     <div className="summary-card-label" style={{ marginBottom: '0.15rem' }}>Guardado</div>
-                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: corTexto, fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(c.valor_atual)}</div>
+                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: corTexto, fontVariantNumeric: 'tabular-nums' }}>{mask(formatCurrency(c.valor_atual))}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
                     <div className="summary-card-label" style={{ marginBottom: '0.15rem' }}>Meta</div>
-                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--color-text)', fontVariantNumeric: 'tabular-nums' }}>{formatCurrency(c.valor_alvo)}</div>
+                    <div style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--color-text)', fontVariantNumeric: 'tabular-nums' }}>{mask(formatCurrency(c.valor_alvo))}</div>
                   </div>
                 </div>
 
@@ -282,7 +284,7 @@ export default function CofrinhosPage() {
                   }}>
                     <span style={{ fontSize: '0.78rem', color: 'var(--color-text-secondary)' }}>Falta guardar</span>
                     <span style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--color-text)', fontVariantNumeric: 'tabular-nums' }}>
-                      {formatCurrency(plano.restante)}
+                      {mask(formatCurrency(plano.restante))}
                     </span>
                   </div>
                 )}
@@ -317,7 +319,7 @@ export default function CofrinhosPage() {
                         Guardar em {formatMonth(agora.getMonth() + 1, agora.getFullYear())}
                       </div>
                       <div style={{ fontSize: '1.05rem', fontWeight: 600, color: corTexto, fontVariantNumeric: 'tabular-nums' }}>
-                        {formatCurrency(plano.porMes)}
+                        {mask(formatCurrency(plano.porMes))}
                         <span style={{ fontSize: '0.75rem', fontWeight: 400, color: 'var(--color-text-muted)' }}>
                           {' '}· {plano.meses} {plano.meses === 1 ? 'mês restante' : 'meses restantes'}
                         </span>
@@ -333,7 +335,7 @@ export default function CofrinhosPage() {
                     color: 'var(--color-status-aguardando-text)',
                     borderRadius: 'var(--radius-md)', fontSize: '0.78rem', fontWeight: 500,
                   }}>
-                    Prazo vencido — faltam {formatCurrency(plano.restante)} para a meta
+                    Prazo vencido — faltam {mask(formatCurrency(plano.restante))} para a meta
                   </div>
                 )}
 
@@ -412,11 +414,11 @@ export default function CofrinhosPage() {
               <div style={{ background: 'var(--color-primary-muted)', borderRadius: 'var(--radius-md)', padding: '1rem', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between' }}>
                 <div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--color-primary)', fontWeight: 600 }}>Guardado até agora</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-primary)' }}>{formatCurrency(selectedCofrinho.valor_atual)}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--color-primary)' }}>{mask(formatCurrency(selectedCofrinho.valor_atual))}</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontWeight: 600 }}>Meta total</div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text)' }}>{formatCurrency(selectedCofrinho.valor_alvo)}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--color-text)' }}>{mask(formatCurrency(selectedCofrinho.valor_alvo))}</div>
                 </div>
               </div>
 
@@ -432,7 +434,7 @@ export default function CofrinhosPage() {
                         <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
                           <Calendar size={12} />
                           Meta até {parseDataLocal(selectedCofrinho.data_fim).toLocaleDateString('pt-BR')}
-                          <span style={{ fontWeight: 700, color: selectedCofrinho.cor || 'var(--color-primary)' }}>· {formatCurrency(resto / meses)}/mês</span>
+                          <span style={{ fontWeight: 700, color: selectedCofrinho.cor || 'var(--color-primary)' }}>· {mask(formatCurrency(resto / meses))}/mês</span>
                         </div>
                       )
                     }
@@ -463,7 +465,7 @@ export default function CofrinhosPage() {
                   {aportes.slice(0, 4).map(a => (
                     <div key={a.id} style={{ display: 'flex', justifyContent: 'space-between', padding: '0.5rem 0', borderBottom: '1px solid var(--color-border)', fontSize: '0.8rem' }}>
                       <span style={{ color: 'var(--color-text-secondary)' }}>{a.dono === 'eu' ? user?.nome || 'Eu' : 'Esposa'} · {new Date(a.data).toLocaleDateString('pt-BR')}</span>
-                      <span style={{ fontWeight: 700, color: 'var(--color-primary)' }}>+{formatCurrency(Number(a.valor))}</span>
+                      <span style={{ fontWeight: 700, color: 'var(--color-primary)' }}>+{mask(formatCurrency(Number(a.valor)))}</span>
                     </div>
                   ))}
                 </div>

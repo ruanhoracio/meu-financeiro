@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#5E7B9E"/>
-      <stop offset="100%" stop-color="#335379"/>
-    </linearGradient>
-  </defs>
-  <rect width="120" height="120" rx="28" fill="url(#bg)"/>
-  <rect x="20" y="20" width="80" height="80" rx="18" fill="#02162A" transform="rotate(-8 60 60)"/>
-  <text x="60" y="77" font-family="Geist, system-ui, sans-serif" font-size="58" font-weight="700" fill="#A7BEDD" text-anchor="middle">$</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><radialGradient id="g" cx=".25" cy="0" r="1.2"><stop offset="0" stop-color="#3A6296"/><stop offset=".48" stop-color="#1E3A5F"/><stop offset="1" stop-color="#0A1F3B"/></radialGradient></defs><rect width="1024" height="1024" fill="url(#g)"/><g transform="translate(205 205) scale(6.14)"><g fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"><path d="M17 76V56a16.5 16.5 0 0 1 33 0"/><path d="M50 76V40a16.5 16.5 0 0 1 33 0V76"/></g></g></svg>

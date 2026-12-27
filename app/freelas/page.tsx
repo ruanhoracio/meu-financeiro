@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import AppLayout from '@/components/layout/AppLayout'
 import { useAuth } from '@/contexts/AuthContext'
+import { useHideValues } from '@/contexts/HideValuesContext'
 import { useMonth } from '@/contexts/MonthContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -11,6 +12,7 @@ import type { Freela } from '@/lib/database.types'
 
 export default function FreelasPage() {
   const { user, loading } = useAuth()
+  const { mask } = useHideValues()
   const { mes, ano, setMonth } = useMonth()
   const router = useRouter()
   const [freelas, setFreelas] = useState<Freela[]>([])
@@ -250,19 +252,19 @@ export default function FreelasPage() {
       <div className="summary-cards" style={{ marginBottom: '1.5rem' }}>
         <div className="summary-card" style={{ '--card-accent': 'var(--color-primary)' } as React.CSSProperties}>
           <div className="summary-card-label">Total em freelas</div>
-          <div className="summary-card-value">{formatCurrency(totalFreelas)}</div>
+          <div className="summary-card-value">{mask(formatCurrency(totalFreelas))}</div>
         </div>
         <div className="summary-card" style={{ '--card-accent': 'var(--success)' } as React.CSSProperties}>
           <div className="summary-card-label">Recebido</div>
-          <div className="summary-card-value" style={{ color: 'var(--color-status-pago)' }}>{formatCurrency(totalRecebido)}</div>
+          <div className="summary-card-value" style={{ color: 'var(--color-status-pago)' }}>{mask(formatCurrency(totalRecebido))}</div>
         </div>
         <div className="summary-card" style={{ '--card-accent': atrasados.length > 0 ? 'var(--danger)' : 'var(--coral)' } as React.CSSProperties}>
           <div className="summary-card-label">A receber</div>
-          <div className="summary-card-value" style={{ color: totalPendente > 0 ? 'var(--color-status-aguardando)' : 'var(--color-text)' }}>{formatCurrency(totalPendente)}</div>
+          <div className="summary-card-value" style={{ color: totalPendente > 0 ? 'var(--color-status-aguardando)' : 'var(--color-text)' }}>{mask(formatCurrency(totalPendente))}</div>
           {atrasados.length > 0 ? (
             <div className="summary-card-sub" style={{ color: 'var(--danger)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
               <AlertCircle size={12} />
-              {atrasados.length} atrasado{atrasados.length > 1 ? 's' : ''} · {formatCurrency(totalAtrasado)} pra cobrar
+              {atrasados.length} atrasado{atrasados.length > 1 ? 's' : ''} · {mask(formatCurrency(totalAtrasado))} pra cobrar
             </div>
           ) : vencendo.length > 0 ? (
             <div className="summary-card-sub" style={{ color: 'var(--color-status-aguardando-text)', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
@@ -302,7 +304,7 @@ export default function FreelasPage() {
                 return (
                 <tr key={f.id} className={f.recebido ? 'row-pago' : atrasado ? 'row-atrasado' : 'row-aguardando'}>
                   <td style={{ fontWeight: 600 }}>{f.nome_servico}</td>
-                  <td>{formatCurrency(f.valor)}</td>
+                  <td>{mask(formatCurrency(f.valor))}</td>
                   <td>
                     {!dataFmt ? (
                       <span style={{ color: 'var(--color-text-muted)' }}>—</span>

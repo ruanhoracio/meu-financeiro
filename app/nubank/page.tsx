@@ -48,7 +48,7 @@ function Numero({ valor, oculto, tom }: { valor: number; oculto: boolean; tom?: 
   const { inteiro, centavos } = partesValor(valor)
   return (
     <div className={`nb-numero ${tom ? `is-${tom}` : ''}`}>
-      {oculto ? <>R$ <span className="nb-oculto">•••••</span></> : <>{inteiro}<small>{centavos}</small></>}
+      {oculto ? <>R$ <span className="nb-oculto">••••</span></> : <>{inteiro}<small>{centavos}</small></>}
     </div>
   )
 }
@@ -89,7 +89,7 @@ function ListaMovimentos({ itens, oculto, cartao }: { itens: Movimento[]; oculto
                   </small>
                 </span>
                 <span className={`nb-mov-valor ${entrada ? 'is-entrada' : ''}`}>
-                  {oculto ? '•••' : `${entrada ? '+' : '−'} ${brl(valor).replace('R$', '').trim()}`}
+                  {oculto ? '••••' : `${entrada ? '+' : '−'} ${brl(valor).replace('R$', '').trim()}`}
                 </span>
               </div>
             )
@@ -131,8 +131,8 @@ function GraficoFluxo({ movs, mes, oculto }: { movs: Movimento[]; mes: string; o
   return (
     <div className="nb-grafico">
       <div className="nb-grafico-legenda">
-        <span><i className="is-saida" /> Saídas <b>{oculto ? '•••' : brl(saidas.at(-1) ?? 0)}</b></span>
-        <span><i className="is-entrada" /> Entradas <b>{oculto ? '•••' : brl(entradas.at(-1) ?? 0)}</b></span>
+        <span><i className="is-saida" /> Saídas <b>{oculto ? 'R$ ••••' : brl(saidas.at(-1) ?? 0)}</b></span>
+        <span><i className="is-entrada" /> Entradas <b>{oculto ? 'R$ ••••' : brl(entradas.at(-1) ?? 0)}</b></span>
       </div>
       <svg viewBox={`0 0 ${L} ${A}`} preserveAspectRatio="none" role="img" aria-label="Entradas e saídas acumuladas no mês">
         <defs>
@@ -427,7 +427,7 @@ export default function NubankPage() {
                     <div className="nb-limite-barra"><i style={{ width: `${usado}%` }} className={usado > 90 ? 'is-alto' : ''} /></div>
                     <div className="nb-limite-legenda">
                       <span>{usado.toFixed(0)}% do limite usado</span>
-                      <span>{hidden ? '•••' : brl(contaCartao?.disponivel ?? 0)} disponíveis de {hidden ? '•••' : brl(contaCartao?.limite ?? 0)}</span>
+                      <span>{hidden ? 'R$ ••••' : brl(contaCartao?.disponivel ?? 0)} disponíveis de {hidden ? 'R$ ••••' : brl(contaCartao?.limite ?? 0)}</span>
                     </div>
                   </div>
                   <div className="nb-stats">
@@ -439,7 +439,7 @@ export default function NubankPage() {
                     {vencida ? (
                       <div><small>Fatura aberta</small><b>{faturaAberta ? nomeMes(faturaAberta) : '—'}</b></div>
                     ) : (
-                      <div><small>Pagamento mínimo</small><b>{hidden ? '•••' : brl(contaCartao?.minimo ?? 0)}</b></div>
+                      <div><small>Pagamento mínimo</small><b>{hidden ? 'R$ ••••' : brl(contaCartao?.minimo ?? 0)}</b></div>
                     )}
                     <div><small>Bandeira</small><b>{(contaCartao?.bandeira ?? '—').toLowerCase()}</b></div>
                   </div>
@@ -460,8 +460,8 @@ export default function NubankPage() {
                   {faturaAtiva && (
                     <p className="nb-resumo">
                       Fatura de <b>{nomeMes(faturaAtiva.mes)}</b>: {faturaAtiva.itens.filter(i => i.tipo === 'DEBIT').length} compras,{' '}
-                      <b>{hidden ? '•••' : brl(faturaAtiva.total)}</b>
-                      {faturaAtiva.creditos > 0 && <> · pagamentos e estornos <b>{hidden ? '•••' : brl(faturaAtiva.creditos)}</b></>}
+                      <b>{hidden ? 'R$ ••••' : brl(faturaAtiva.total)}</b>
+                      {faturaAtiva.creditos > 0 && <> · pagamentos e estornos <b>{hidden ? 'R$ ••••' : brl(faturaAtiva.creditos)}</b></>}
                     </p>
                   )}
                   <ListaMovimentos itens={faturaAtiva?.itens ?? []} oculto={hidden} cartao />
@@ -487,8 +487,8 @@ export default function NubankPage() {
                       <Numero valor={contaBanco?.saldo ?? 0} oculto={hidden} />
                       <p className="nb-nota"><CircleDot size={12} /> Não inclui o dinheiro guardado em caixinhas.</p>
                       <div className="nb-stats">
-                        <div><small>Saíram em {nomeMes(mesSel).toLowerCase()}</small><b>{hidden ? '•••' : brl(soma(semCaixinha, m => m.valor < 0))}</b></div>
-                        <div><small>Entraram</small><b className="is-bom">{hidden ? '•••' : brl(soma(semCaixinha, m => m.valor > 0))}</b></div>
+                        <div><small>Saíram em {nomeMes(mesSel).toLowerCase()}</small><b>{hidden ? 'R$ ••••' : brl(soma(semCaixinha, m => m.valor < 0))}</b></div>
+                        <div><small>Entraram</small><b className="is-bom">{hidden ? 'R$ ••••' : brl(soma(semCaixinha, m => m.valor > 0))}</b></div>
                         <div><small>Movimentos</small><b>{semCaixinha.length}</b></div>
                       </div>
                     </>

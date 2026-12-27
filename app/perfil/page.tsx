@@ -10,7 +10,7 @@ import { Save, User, CheckCircle, DollarSign, Camera, ZoomIn, Crop, Lock, KeyRou
 
 export default function PerfilPage() {
   const { user, loading, updateNome, updateSenha, signOut, currentView, setCurrentView } = useAuth()
-  const { mask } = useHideValues()
+  const { hidden } = useHideValues()
   const router = useRouter()
   const { mes, ano } = getCurrentMonth()
   const [nome, setNome] = useState('')
@@ -311,7 +311,7 @@ export default function PerfilPage() {
               id="input-salario-perfil"
               type="number"
               step="0.01"
-              className="form-input"
+              className={`form-input ${hidden ? 'is-oculto' : ''}`}
               value={salario}
               onChange={e => setSalario(e.target.value)}
               placeholder="Ex: 5000,00"

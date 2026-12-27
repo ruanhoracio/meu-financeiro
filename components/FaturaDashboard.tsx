@@ -35,7 +35,7 @@ export default function FaturaDashboard({ compras, categorias, nomeMes, mes, ano
   }
 
   async function remover(c: Lancamento) {
-    if (!confirm(`Remover "${c.descricao || 'compra'}" (${formatCurrency(Number(c.valor))})? Ela não volta sozinha.`)) return
+    if (!confirm(`Remover "${c.descricao || 'compra'}" (${mask(formatCurrency(Number(c.valor)))})? Ela não volta sozinha.`)) return
     const { error } = await supabase.from('lancamentos').delete().eq('id', c.id)
     setErro(error ? 'Não consegui remover. Tente de novo.' : null)
     if (!error) aoMudar()

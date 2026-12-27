@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { ThemeProvider } from '@/contexts/ThemeContext'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -6,10 +6,33 @@ import { HideValuesProvider } from '@/contexts/HideValuesContext'
 import { MonthProvider } from '@/contexts/MonthContext'
 import SplashWrapper from '@/components/SplashWrapper'
 
+// [largura, altura, densidade] dos iPhones: o iOS so mostra a tela de abertura
+// quando a imagem tem o tamanho exato do aparelho. Arquivos em public/abertura.
+const IPHONES = [
+  [375, 667, 2],
+  [414, 896, 2],
+  [375, 812, 3],
+  [390, 844, 3],
+  [393, 852, 3],
+  [402, 874, 3],
+  [414, 896, 3],
+  [420, 912, 3],
+  [428, 926, 3],
+  [430, 932, 3],
+  [440, 956, 3],
+]
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover', // usa a tela toda; os recuos ficam em globals.css (CELULAR)
+  themeColor: '#0A1F3B',
+}
+
 export const metadata: Metadata = {
-  title: 'meu financeiro',
-  description: 'meu financeiro — Controle financeiro inteligente. Gerencie gastos, metas e extratos em um só lugar.',
-  keywords: 'finanças pessoais, controle financeiro, orçamento, gastos, metas, meu financeiro',
+  title: 'mylife',
+  description: 'mylife — sua vida em um só lugar.',
+  keywords: 'finanças pessoais, controle financeiro, orçamento, gastos, metas, mylife',
   icons: {
     icon: '/logo.svg',
     apple: '/icons/icon-180x180.png',
@@ -18,7 +41,11 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'meu financeiro',
+    title: 'mylife',
+    startupImage: IPHONES.map(([l, a, d]) => ({
+      url: `/abertura/${l * d}x${a * d}.png`,
+      media: `(device-width: ${l}px) and (device-height: ${a}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`,
+    })),
   },
 }
 

@@ -9,15 +9,17 @@ import {
   LayoutDashboard, CreditCard, Tag, Clock,
   PiggyBank, FileBarChart, LogOut,
   Moon, Sun, Menu, X, ChevronLeft, ChevronRight,
-  Eye, EyeOff, UserCog, Briefcase, WalletCards,
+  UserCog, Briefcase, WalletCards, Wallet, ChevronDown,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
+import { Logo } from '@/components/Marca'
 import { supabase } from '@/lib/supabase'
 import { formatMonth } from '@/lib/utils'
 import SenhaForteObrigatoria from '@/components/SenhaForteObrigatoria'
 import { useConexaoBanco, ConexaoBanner } from '@/components/ConexaoBanco'
 
-const navItems = [
+// Areas do mylife. As telas de financas ficam dentro da aba Meu Financeiro.
+const financeiro = [
   { href: '/dashboard',       icon: LayoutDashboard, label: 'Dashboard' },
   // banco de cada perfil, lido pelo Open Finance
   { href: '/nubank',          icon: WalletCards,      label: 'Meu Nubank' },
@@ -27,7 +29,14 @@ const navItems = [
   { href: '/historico',       icon: Clock,            label: 'Histórico' },
   { href: '/cofrinhos',       icon: PiggyBank,        label: 'Cofrinhos de Metas' },
   { href: '/resumo',          icon: FileBarChart,     label: 'Resumo do Mês' },
-  { href: '/perfil',          icon: UserCog,          label: 'Meu Perfil & Salário' },
+]
+
+// Barra de baixo no celular: o que mais se usa. O resto fica em Menu.
+const atalhos = [
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Início' },
+  { href: '/nubank',    icon: WalletCards,     label: 'Nubank' },
+  { href: '/contas',    icon: CreditCard,      label: 'Contas' },
+  { href: '/freelas',   icon: Briefcase,       label: 'Freelas' },
 ]
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -37,6 +46,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const { hidden, toggleHidden } = useHideValues()
   const { mes, ano, setMonth } = useMonth()
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [financeiroAberto, setFinanceiroAberto] = useState(true)
+  const noFinanceiro = financeiro.some(i => i.href === pathname)
   const conexao = useConexaoBanco()
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
 
@@ -103,7 +114,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <aside className={`app-sidebar ${sidebarOpen ? 'open' : ''}`}>
 <div className="sidebar-logo">
           <div className="sidebar-logo-brand">
-            <span className="brand-text">meu<span>financeiro</span></span>
+            <Logo altura={30} />
           </div>
           <button
             className="btn btn-ghost btn-icon sidebar-close-btn"
@@ -116,18 +127,38 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="sidebar-nav" aria-label="Navegação principal">
-          <span className="sidebar-section-label">Menu</span>
-          {navItems.map(item => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`nav-item ${pathname === item.href ? 'active' : ''}`}
-              onClick={() => setSidebarOpen(false)}
-            >
-              <item.icon size={18} className="nav-icon" />
-              {item.label}
-            </Link>
-          ))}
+          <button
+            className={`nav-area ${noFinanceiro ? 'is-atual' : ''}`}
+            aria-expanded={financeiroAberto}
+            onClick={() => setFinanceiroAberto(v => !v)}
+          >
+            <Wallet size={18} />
+            Meu Financeiro
+            <ChevronDown size={16} className="nav-area-seta" />
+          </button>
+          {financeiroAberto && (
+            <div className="nav-sub">
+              {financeiro.map(item => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`nav-item ${pathname === item.href ? 'active' : ''}`}
+                  onClick={() => setSidebarOpen(false)}
+                >
+                  <item.icon size={17} className="nav-icon" />
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
+          <Link
+            href="/perfil"
+            className={`nav-item ${pathname === '/perfil' ? 'active' : ''}`}
+            onClick={() => setSidebarOpen(false)}
+          >
+            <UserCog size={18} className="nav-icon" />
+            Meu Perfil & Salário
+          </Link>
         </nav>
 
         <div className="sidebar-footer">
@@ -229,11 +260,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <button
             id="btn-toggle-hide-values"
             onClick={toggleHidden}
-            className="btn btn-ghost btn-icon"
+            className="btn btn-ghost btn-icon btn-olho"
             title={hidden ? 'Mostrar valores' : 'Ocultar valores'}
-            style={{ color: hidden ? 'var(--color-primary)' : undefined }}
+            aria-label="Ocultar valores"
+            aria-pressed={hidden}
           >
-            {hidden ? <EyeOff size={18} /> : <Eye size={18} />}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2.1 12.3a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.8 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.8 0" />
+              <circle cx="12" cy="12" r="3" />
+              <path className="olho-risco" pathLength={1} d="M4 4l16 16" />
+            </svg>
           </button>
 
           <button
@@ -251,6 +287,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           {children}
         </div>
       </main>
+
+      <nav className="barra-app" aria-label="Atalhos">
+        {atalhos.map(a => (
+          <Link key={a.href} href={a.href} className={pathname === a.href ? 'is-atual' : ''} aria-current={pathname === a.href ? 'page' : undefined}>
+            <a.icon size={20} />
+            {a.label}
+          </Link>
+        ))}
+        <button onClick={() => setSidebarOpen(true)}><Menu size={20} />Menu</button>
+      </nav>
     </div>
   )
 }

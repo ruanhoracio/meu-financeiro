@@ -1,5 +1,9 @@
 'use client'
-import { createContext, useContext, useState, ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from 'react'
+
+// O "olho": esconde todo valor em dinheiro do app. A escolha fica guardada no
+// aparelho, entao quem fechou o app com tudo tapado abre com tudo tapado.
+const CHAVE = 'mylife-valores-ocultos'
 
 type HideValuesContextType = {
   hidden: boolean
@@ -16,15 +20,23 @@ const HideValuesContext = createContext<HideValuesContextType>({
 export function HideValuesProvider({ children }: { children: ReactNode }) {
   const [hidden, setHidden] = useState(false)
 
-  const toggleHidden = () => setHidden(h => !h)
+  useEffect(() => {
+    try { setHidden(localStorage.getItem(CHAVE) === '1') } catch { /* sem armazenamento: comeca visivel */ }
+  }, [])
 
-  const mask = (value: string) => hidden ? '• • • • •' : value
+  const toggleHidden = useCallback(() => {
+    const novo = !hidden
+    try { localStorage.setItem(CHAVE, novo ? '1' : '0') } catch { /* vale so nesta visita */ }
+    setHidden(novo)
+  }, [hidden])
 
-  return (
-    <HideValuesContext.Provider value={{ hidden, toggleHidden, mask }}>
-      {children}
-    </HideValuesContext.Provider>
-  )
+  const valor = useMemo(() => ({
+    hidden,
+    toggleHidden,
+    mask: (v: string) => (hidden ? 'R$ ••••' : v),
+  }), [hidden, toggleHidden])
+
+  return <HideValuesContext.Provider value={valor}>{children}</HideValuesContext.Provider>
 }
 
 export const useHideValues = () => useContext(HideValuesContext)

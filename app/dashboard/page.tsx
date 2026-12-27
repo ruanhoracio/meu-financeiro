@@ -41,7 +41,7 @@ type CategoryComparison = {
 export default function DashboardPage() {
   const { user, loading, currentView } = useAuth()
   const { mes, ano } = useMonth()
-  const { mask } = useHideValues()
+  const { mask, hidden } = useHideValues()
   const router = useRouter()
   
   const [todos, setTodos] = useState<Lancamento[]>([])
@@ -595,7 +595,7 @@ export default function DashboardPage() {
             <BarChart data={last6}>
               <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
               <XAxis dataKey="mes" stroke="var(--color-text-muted)" fontSize={12} />
-              <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={v => `R$${(v/1000).toFixed(0)}k`} />
+              <YAxis stroke="var(--color-text-muted)" fontSize={12} tickFormatter={v => hidden ? '••' : `R$${(v/1000).toFixed(0)}k`} />
               <Tooltip
                 formatter={(v: any) => mask(formatCurrency(Number(v || 0)))}
                 contentStyle={{

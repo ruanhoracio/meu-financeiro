@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "meu-financeiro",
+  "name": "mylife",
   // Conta pessoal (Ruuanhoraciio@gmail.com's Account)
   "account_id": "3fa9f341a4717f48423c6c8331b9c316",
   "main": "worker/index.ts",
