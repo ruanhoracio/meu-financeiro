@@ -1,17 +1,8 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "dev",
-      "runtimeExecutable": "/private/tmp/claude-501/s/125014484638/scratchpad/dev.sh",
-      "runtimeArgs": [],
-      "port": 3000
-    },
-    {
-      "name": "dev-sem-banco",
-      "runtimeExecutable": "/private/tmp/claude-501/s/125014484638/scratchpad/dev.sh",
-      "runtimeArgs": ["sem-banco"],
-      "port": 3001
-    }
+    { "name": "dev", "runtimeExecutable": "/private/tmp/claude-501/s/125014484638/scratchpad/dev.sh", "runtimeArgs": [], "port": 3000 },
+    { "name": "dev-sem-banco", "runtimeExecutable": "/private/tmp/claude-501/s/125014484638/scratchpad/dev.sh", "runtimeArgs": ["sem-banco"], "port": 3001 },
+    { "name": "cloudflare-local", "runtimeExecutable": "/private/tmp/claude-501/s/125014484638/scratchpad/cf-dev.sh", "runtimeArgs": [], "port": 8787 }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meu-financeiro",
+  // Conta pessoal (Ruuanhoraciio@gmail.com's Account)
+  "account_id": "3fa9f341a4717f48423c6c8331b9c316",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // 09:00 UTC = 06:00 em Brasilia
+  "triggers": { "crons": ["0 9 * * *"] },
+  "vars": {
+    // A chave anon do Supabase ja e publica (vai no bundle do navegador).
+    "SUPABASE_URL": "https://kuuocgrbbfjyjhwfzwbd.supabase.co",
+    "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1dW9jZ3JiYmZqeWpod2Z6d2JkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwNzU3MzEsImV4cCI6MjEwMDY1MTczMX0.YqCwYEqOVsfaMDdD2f6fZD8-MiKUZpYC6RhkZU5p2Rc"
+  },
+  "observability": { "enabled": true }
+}

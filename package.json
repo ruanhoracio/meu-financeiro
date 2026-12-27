@@ -5,7 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "build:cf": "next build && find out -name '._*' -delete && find out -name '.DS_Store' -delete",
+    "dev:cf": "wrangler dev --port 8787",
+    "cf": "XDG_CONFIG_HOME=\"$HOME/.config/meu-financeiro-cf\" wrangler",
+    "deploy:cf": "npm run build:cf && npm run cf -- deploy",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p worker"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.110.8",
@@ -26,6 +31,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5",
-    "vercel": "^57.0.0"
+    "vercel": "^57.0.0",
+    "wrangler": "^4.177.0"
   }
 }

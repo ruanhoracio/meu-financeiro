@@ -42,3 +42,8 @@ next-env.d.ts
 
 # macOS AppleDouble (volumes exFAT)
 ._*
+
+# cloudflare
+/out/
+.wrangler/
+.dev.vars
