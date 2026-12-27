@@ -4,16 +4,16 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { hojeDia, paraDia, proximaOcorrencia, rotuloDia, type Evento, type Nota, type Projeto, type Tarefa } from '@/lib/organizacao'
-import type { Conteudo, Entrega, LinkUtil, Video } from '@/lib/trabalho'
+import type { Entrega, LinkUtil, Video } from '@/lib/trabalho'
 
 type Dados = {
   projetos: Projeto[]; tarefas: Tarefa[]; eventos: Evento[]; notas: Nota[]
-  videos: Video[]; entregas: Entrega[]; conteudos: Conteudo[]; links: LinkUtil[]
+  videos: Video[]; entregas: Entrega[]; links: LinkUtil[]
 }
 type Parte = Exclude<keyof Dados, 'projetos'>
 type Resultado = { data: any; error: { message: string } | null }
 
-const VAZIO: Dados = { projetos: [], tarefas: [], eventos: [], notas: [], videos: [], entregas: [], conteudos: [], links: [] }
+const VAZIO: Dados = { projetos: [], tarefas: [], eventos: [], notas: [], videos: [], entregas: [], links: [] }
 const LEITURA: Record<keyof Dados, { tabela: string; ordem: string; crescente: boolean }> = {
   projetos: { tabela: 'projetos', ordem: 'nome', crescente: true },
   tarefas: { tabela: 'tarefas', ordem: 'criado_em', crescente: false },
@@ -21,7 +21,6 @@ const LEITURA: Record<keyof Dados, { tabela: string; ordem: string; crescente: b
   notas: { tabela: 'notas', ordem: 'atualizado_em', crescente: false },
   videos: { tabela: 'videos', ordem: 'criado_em', crescente: false },
   entregas: { tabela: 'entregas_mensais', ordem: 'criado_em', crescente: true },
-  conteudos: { tabela: 'conteudos', ordem: 'data', crescente: true },
   links: { tabela: 'links', ordem: 'ordem', crescente: true },
 }
 
@@ -55,7 +54,7 @@ export function useOrganizacao(partes: Parte[]) {
 
   const recarregar = useCallback(async () => {
     setHoje(hojeDia())
-    const ler = ['projetos', ...quais.split(',')] as (keyof Dados)[]
+    const ler = ['projetos', ...(quais ? quais.split(',') : [])] as (keyof Dados)[]
     const lidos: Resultado[] = await Promise.all(ler.map(parte => {
       const { tabela, ordem, crescente } = LEITURA[parte]
       return supabase.from(tabela).select('*').order(ordem, { ascending: crescente })

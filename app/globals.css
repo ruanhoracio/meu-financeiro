@@ -2723,7 +2723,7 @@ form.modal .modal-footer { position: sticky; bottom: 0; z-index: 1; background: 
 }
 
 /* =============================================
-   TRABALHO — pipeline, entregas, conteudos e links
+   TRABALHO — pipeline, entregas, links e cofre
    ============================================= */
 .org-pilha { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
 .org-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -2777,10 +2777,23 @@ form.modal .modal-footer { position: sticky; bottom: 0; z-index: 1; background: 
 .captura-linha select { flex: none; max-width: 8rem; height: 44px; border: 0; outline-offset: 2px; background: none; color: var(--color-text-secondary); font: inherit; font-size: 0.9rem; cursor: pointer; }
 [data-theme="dark"] .captura-linha option { background: #13263F; }
 
-.conteudos-mes { font-weight: 500; color: var(--color-text); }
-.conteudos-soltos { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1.25rem; }
-.agenda-linha { display: flex; align-items: center; gap: 0.25rem; }
-.agenda-linha .agenda-cartao { flex: 1; min-width: 0; }
+.cofre-porta { max-width: 420px; margin: 8vh auto 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2.25rem 1.75rem; text-align: center; }
+.cofre-porta p { color: var(--color-text-secondary); }
+.cofre-porta .form-input { text-align: center; }
+.cofre-porta .btn { width: 100%; justify-content: center; }
+.cofre-porta .cofre-erro, .cofre-erro { color: var(--color-status-aguardando-text); font-size: 0.9rem; }
+.cofre-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1rem; align-items: start; }
+.cofre-login { display: flex; flex-direction: column; gap: 0.6rem; }
+.cofre-topo { display: flex; align-items: center; }
+.cofre-topo > div { flex: 1; min-width: 0; }
+.cofre-topo h3 { font-size: 1.05rem; font-weight: 500; overflow-wrap: anywhere; }
+.cofre-topo .is-favorito { color: #E0A02B; }
+.cofre-topo small, .cofre-campo small { font-size: 0.78rem; color: var(--color-text-muted); }
+.cofre-campo { display: flex; align-items: center; min-height: 44px; padding-left: 0.9rem; border-radius: 14px; background: var(--color-primary-muted); }
+.cofre-campo small { width: 3.75rem; flex: none; }
+.cofre-campo span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cofre-senha { font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; }
+.cofre-notas { font-size: 0.85rem; color: var(--color-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .links-topo { display: flex; align-items: center; }
 .links-nome { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 0.5rem; padding: 0; border: 0; background: none; color: var(--color-text); font: inherit; text-align: left; cursor: pointer; }

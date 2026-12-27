@@ -16,7 +16,8 @@
     "teste:escrita": "node --no-warnings scripts/teste-escrita.mjs",
     "teste:organizacao": "node --no-warnings scripts/teste-organizacao.mjs",
     "teste:seguranca": "node --no-warnings scripts/teste-seguranca.mjs",
-    "teste:trabalho": "node --no-warnings scripts/teste-trabalho.mjs"
+    "teste:trabalho": "node --no-warnings scripts/teste-trabalho.mjs",
+    "teste:cofre": "node --no-warnings scripts/teste-cofre.mjs"
   },
   "dependencies": {
     "date-fns": "^4.4.0",

@@ -11,7 +11,7 @@ import {
   Moon, Sun, Menu, X, ChevronLeft, ChevronRight,
   UserCog, Briefcase, WalletCards, Wallet, ChevronDown,
   Sunrise, ListChecks, CalendarDays, StickyNote, CalendarCheck,
-  Clapperboard, Film, PackageCheck, Megaphone, Link2,
+  Clapperboard, Film, PackageCheck, Link2, KeyRound,
 } from 'lucide-react'
 import { Fragment, useState, useEffect } from 'react'
 import { Logo } from '@/components/Marca'
@@ -30,8 +30,8 @@ const meuDia = [
 const trabalho = [
   { href: '/pipeline',  icon: Film,         label: 'Pipeline' },
   { href: '/entregas',  icon: PackageCheck, label: 'Entregas' },
-  { href: '/conteudos', icon: Megaphone,    label: 'Conteúdos' },
   { href: '/links',     icon: Link2,        label: 'Links' },
+  { href: '/cofre',     icon: KeyRound,     label: 'Cofre' },
 ]
 
 const financeiro = [

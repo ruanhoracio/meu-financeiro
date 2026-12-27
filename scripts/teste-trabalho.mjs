@@ -1,9 +1,6 @@
-// Confere Pipeline, Entregas, Conteudos e Links contra o Worker LOCAL.
+// Confere Pipeline, Entregas e Links contra o Worker LOCAL.
 //   node scripts/teste-trabalho.mjs
-// Para testar a leitura do Zernio sem falar com ele, suba o Worker com
-//   --var ZERNIO_API_KEY:teste --var ZERNIO_BASE_URL:http://127.0.0.1:8799
 // Cria itens com "TESTE" no nome e apaga todos no fim.
-import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 
@@ -25,7 +22,7 @@ let ok = 0, falhou = 0
 const conferir = (t, v, d = '') => { v ? ok++ : falhou++; console.log(`  ${v ? 'ok  ' : 'ERRO'} ${t}${v ? '' : ' -> ' + JSON.stringify(d)}`) }
 
 const antes = {}
-for (const t of ['videos', 'entregas_mensais', 'conteudos', 'links']) antes[t] = JSON.stringify(await ler(t))
+for (const t of ['videos', 'entregas_mensais', 'links']) antes[t] = JSON.stringify(await ler(t))
 
 console.log('\nvideo e entrega')
 const v = (await rpc('salvar_video', { titulo: 'TESTE video', formato: 'vsl' })).data
@@ -68,44 +65,6 @@ console.log('\nlinks')
 for (const url of ['javascript:alert(1)', 'file:///etc/passwd', 'nada']) {
   const r = await rpc('info_link', { url })
   conferir(`nao busca "${url}"`, r.status === 200 && r.data.titulo === '', r)
-}
-
-console.log('\nzernio')
-const POSTS = [
-  { _id: 'teste-z1', content: 'TESTE   post com 🎬 "aspas" e\nquebra ' + 'palavra '.repeat(20), status: 'published', publishedAt: '2031-01-01T01:30:00.000Z', platforms: [{ platform: 'Instagram', platformPostUrl: 'https://instagram.test/p/1' }, 'tiktok'] },
-  { id: 'teste-z2', text: '', status: 'scheduled', scheduled_for: '2031-02-10T15:00:00Z', platforms: ['youtube'], postUrl: 'javascript:alert(1)' },
-]
-let autorizacao, resposta = 200
-const site = createServer((q, s) => {
-  autorizacao = q.headers.authorization
-  if (resposta !== 200) return s.writeHead(resposta).end()
-  const segunda = q.url.includes('cursor=')
-  s.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(segunda ? { posts: [POSTS[1]] } : { posts: [POSTS[0]], pagination: { nextCursor: 'b' } }))
-})
-await new Promise(r => site.listen(8799, '127.0.0.1', r))
-try {
-  const s1 = await rpc('sincronizar_conteudos', {})
-  if (s1.error?.code === 'ZERNIO_CHAVE') conferir('sem chave, avisa e nao grava', s1.status === 400)
-  else {
-    conferir('le as duas paginas', s1.data?.novos === 2 && s1.data.atualizados === 0 && autorizacao === 'Bearer teste', s1)
-    const z = async id => (await ler('conteudos', eq('zernio_post_id', id)))[0]
-    const p1 = await z('teste-z1'), p2 = await z('teste-z2')
-    conferir('publicado vira postado, no dia certo em Brasilia', p1.status === 'postado' && p1.data === '2030-12-31T22:30' && p1.link === 'https://instagram.test/p/1' && p1.canais.join() === 'instagram,tiktok', p1)
-    conferir('titulo curto, roteiro inteiro', p1.titulo.length <= 81 && p1.titulo.endsWith('…') && p1.roteiro === POSTS[0].content, p1.titulo)
-    conferir('agendado sem texto, link perigoso ignorado', p2.status === 'agendado' && p2.titulo === '(sem texto)' && p2.link === null && p2.roteiro === null, p2)
-    await post('/api/db', { tabela: 'conteudos', acao: 'update', valores: { titulo: 'TESTE meu titulo', roteiro: 'meu' }, filtros: [eq('id', p2.id)] })
-    POSTS[1].status = 'published'
-    const s2 = await rpc('sincronizar_conteudos', {})
-    const p2b = await z('teste-z2')
-    conferir('de novo: atualiza sem duplicar nem desfazer o que escrevi', s2.data?.novos === 0 && s2.data.atualizados === 2 && p2b.id === p2.id && p2b.status === 'postado' && p2b.titulo === 'TESTE meu titulo' && p2b.roteiro === 'meu', [s2, p2b])
-    resposta = 401
-    conferir('chave recusada vira aviso, nao derruba a sessao', (await rpc('sincronizar_conteudos', {})).status === 400)
-    resposta = 500
-    conferir('Zernio fora do ar vira aviso', (await rpc('sincronizar_conteudos', {})).status === 502)
-  }
-} finally {
-  site.close()
-  for (const id of ['teste-z1', 'teste-z2']) await apagar('conteudos', eq('zernio_post_id', id))
 }
 
 console.log('\nno fim')

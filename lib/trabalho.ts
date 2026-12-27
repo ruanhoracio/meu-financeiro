@@ -1,4 +1,4 @@
-// Pipeline, Entregas, Conteudos e Links: tipos, nomes e contas simples.
+// Pipeline, Entregas e Links: tipos, nomes e contas simples.
 // Datas seguem lib/organizacao.ts (texto no relogio de quem usa).
 
 export type Etapa = 'briefing' | 'cortando' | 'revisao' | 'entregue'
@@ -35,20 +35,6 @@ export type Entrega = {
   criado_em: string
 }
 
-export type Conteudo = {
-  id: string
-  titulo: string
-  roteiro: string | null
-  status: string
-  canais: string[]
-  data: string | null
-  link: string | null
-  ordem: number
-  zernio_post_id: string | null
-  zernio_status: string | null
-  sincronizado_em: string | null
-}
-
 export type LinkUtil = {
   id: string
   url: string
@@ -67,15 +53,6 @@ export const ETAPAS_VIDEO: { id: Etapa; nome: string; cor: string }[] = [
   { id: 'entregue', nome: 'Enviado', cor: '#1F8A5B' },
 ]
 
-export const ETAPAS_CONTEUDO = [
-  { id: 'ideia', nome: 'Ideia', cor: '#7E9CC4' },
-  { id: 'roteiro', nome: 'Roteiro', cor: '#8B5CF6' },
-  { id: 'gravado', nome: 'Gravado', cor: '#E0702B' },
-  { id: 'editado', nome: 'Editado', cor: '#0EA5E9' },
-  { id: 'agendado', nome: 'Agendado', cor: '#D9A514' },
-  { id: 'postado', nome: 'Postado', cor: '#1F8A5B' },
-]
-
 export const FORMATOS = [
   { valor: 'reels', nome: 'Reels' },
   { valor: 'vsl', nome: 'VSL' },
@@ -92,14 +69,6 @@ export const AGUARDANDO = [
   { valor: 'gravacao', nome: 'Gravação' },
   { valor: 'aprovacao', nome: 'Aprovação' },
 ]
-
-export const CANAIS = [
-  { valor: 'youtube', nome: 'YouTube' },
-  { valor: 'tiktok', nome: 'TikTok' },
-  { valor: 'instagram', nome: 'Instagram' },
-  { valor: 'kwai', nome: 'Kwai' },
-]
-export const nomeCanal = (v: string) => CANAIS.find(c => c.valor === v)?.nome ?? v
 
 /** Dias sem trocar de etapa. Enviado nao conta: parou porque acabou. */
 export function diasParado(v: Video, agora = Date.now()): number {

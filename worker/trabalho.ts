@@ -1,10 +1,10 @@
 // Regras do trabalho do Ruan que nao cabem numa consulta simples:
 // - video e entrega do mes andam juntos, gravados na mesma transacao;
-// - agenda do Zernio, so leitura;
 // - titulo e descricao de um link, lidos do proprio site.
 
 import { ErroApi, agoraIso, codificar, decodificar } from './esquema'
 import { traduzirErro } from './consulta'
+import { abrirCofre, excluirCofre, favoritarCofre, salvarCofre, trocarSenhaCofre } from './cofre'
 import type { Dono } from './auth'
 
 type Linha = Record<string, unknown>
@@ -144,79 +144,6 @@ async function infoLink(a: Linha): Promise<{ titulo: string; descricao: string }
   }
 }
 
-// ---- Zernio ----
-// So leitura: nada aqui publica, agenda ou muda um post.
-
-const ETAPA_DO_ZERNIO: Record<string, string> = {
-  published: 'postado', partial: 'postado', scheduled: 'agendado', pending_approval: 'agendado', failed: 'agendado', draft: 'ideia',
-}
-
-function tituloDoPost(texto: string): string {
-  const limpo = texto.replace(/\s+/g, ' ').trim()
-  if (!limpo) return '(sem texto)'
-  return limpo.length > 80 ? `${limpo.slice(0, 80).replace(/\s+\S*$/, '')}…` : limpo
-}
-
-/** A API manda os nomes ora em camelCase, ora com _: aqui vira um formato so. */
-function lerPost(p: any): Linha | null {
-  const id = p?.id ?? p?._id
-  if (!id) return null
-  const plataformas: any[] = Array.isArray(p.platforms) ? p.platforms : []
-  const quando = [p.publishedAt, p.published_at, p.scheduledFor, p.scheduled_for, p.scheduledAt, p.createdAt]
-    .map(v => (typeof v === 'string' ? new Date(v) : null)).find(d => d && !Number.isNaN(d.getTime()))
-  const link = p.platformPostUrl ?? p.postUrl ?? plataformas.map(x => x?.platformPostUrl ?? x?.postUrl).find(Boolean)
-  const texto = String(p.content ?? p.text ?? '')
-  const status = String(p.status ?? '').toLowerCase()
-  return {
-    novo: crypto.randomUUID(), post: String(id), titulo: tituloDoPost(texto), roteiro: texto || null,
-    etapa: ETAPA_DO_ZERNIO[status] ?? 'agendado', status,
-    canais: [...new Set(plataformas.map(x => (typeof x === 'string' ? x : x?.platform)).filter(Boolean).map((x: string) => x.toLowerCase()))],
-    data: quando ? emBrasilia(quando) : null, link: /^https?:\/\//i.test(link ?? '') ? link : null,
-  }
-}
-
-/**
- * Traz os posts para o calendario. Post novo vira cartao; no que ja veio,
- * mudam data, etapa, canais e link. Titulo e roteiro ficam como o Ruan deixou.
- */
-async function sincronizarConteudos(env: Env): Promise<{ novos: number; atualizados: number }> {
-  if (!env.ZERNIO_API_KEY) throw new ErroApi(400, 'ZERNIO_CHAVE', 'falta ligar o Zernio ao mylife')
-  const posts: Linha[] = []
-  let cursor = ''
-  for (let pagina = 0; pagina < 5; pagina++) {
-    const url = new URL(`${env.ZERNIO_BASE_URL || 'https://zernio.com/api'}/v1/posts`)
-    url.searchParams.set('limit', '100')
-    if (cursor) url.searchParams.set('cursor', cursor)
-    const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { Authorization: `Bearer ${env.ZERNIO_API_KEY}`, Accept: 'application/json' } })
-      .catch(() => null)
-    if (!res) throw new ErroApi(502, 'ZERNIO', 'o Zernio não respondeu, tente de novo')
-    if (res.status === 401) throw new ErroApi(400, 'ZERNIO_CHAVE', 'o Zernio recusou a chave')
-    if (!res.ok) throw new ErroApi(502, 'ZERNIO', `o Zernio respondeu com erro ${res.status}`)
-    const corpo: any = await res.json().catch(() => null)
-    const lista = [corpo, corpo?.posts, corpo?.data].find(Array.isArray) ?? []
-    posts.push(...lista.map(lerPost).filter((p: Linha | null) => p !== null))
-    cursor = corpo?.pagination?.nextCursor ?? corpo?.nextCursor ?? ''
-    if (!cursor || !lista.length) break
-  }
-
-  // tudo num comando so: o plano da Cloudflare limita comandos por pedido
-  const agora = agoraIso()
-  const contar = env.DB.prepare('SELECT COUNT(*) n FROM conteudos')
-  const [antes, , depois] = await env.DB.batch<{ n: number }>([
-    contar,
-    env.DB.prepare(
-      `INSERT INTO conteudos (id, titulo, roteiro, status, canais, data, link, zernio_post_id, zernio_status, sincronizado_em, criado_em, atualizado_em)
-       SELECT value->>'novo', value->>'titulo', value->>'roteiro', value->>'etapa', value->'canais', value->>'data', value->>'link', value->>'post', value->>'status', ?1, ?1, ?1
-       FROM json_each(?2) WHERE true
-       ON CONFLICT (zernio_post_id) DO UPDATE SET status = excluded.status, canais = excluded.canais, data = excluded.data,
-         link = excluded.link, zernio_status = excluded.zernio_status, sincronizado_em = excluded.sincronizado_em`,
-    ).bind(agora, JSON.stringify(posts)),
-    contar,
-  ])
-  const novos = depois.results[0].n - antes.results[0].n
-  return { novos, atualizados: new Set(posts.map(p => p.post)).size - novos }
-}
-
 /** Rotas /api/rpc/*. Para quem nao e o Ruan, e como se nao existissem. */
 export async function apiTrabalho(env: Env, nome: string, a: Linha, dono: Dono): Promise<unknown> {
   if (dono !== 'eu') throw new ErroApi(404, 'ROTA', 'rota nao encontrada')
@@ -225,7 +152,11 @@ export async function apiTrabalho(env: Env, nome: string, a: Linha, dono: Dono):
       case 'salvar_video': return await salvarVideo(env.DB, a)
       case 'salvar_entrega': return await salvarEntrega(env.DB, a)
       case 'info_link': return await infoLink(a)
-      case 'sincronizar_conteudos': return await sincronizarConteudos(env)
+      case 'abrir_cofre': return await abrirCofre(env.DB)
+      case 'salvar_cofre': return await salvarCofre(env.DB, a)
+      case 'favoritar_cofre': return await favoritarCofre(env.DB, a)
+      case 'excluir_cofre': return await excluirCofre(env.DB, a)
+      case 'trocar_senha_cofre': return await trocarSenhaCofre(env.DB, a)
     }
   } catch (e) {
     throw traduzirErro(e)

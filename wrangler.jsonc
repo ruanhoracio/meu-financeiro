@@ -29,7 +29,6 @@
   ],
   // Segredos, definidos com `wrangler secret put` e em .dev.vars para rodar
   // local, nunca neste arquivo: SESSAO_SEGREDO (assina o login) e
-  // PLUGGY_* / PLUGGY_ESPOSA_* (leitura do Nubank de cada um). Opcional:
-  // ZERNIO_API_KEY (posts no calendario de Conteudos, so leitura).
+  // PLUGGY_* / PLUGGY_ESPOSA_* (leitura do Nubank de cada um).
   "observability": { "enabled": true }
 }

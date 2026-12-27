@@ -47,15 +47,15 @@ try {
     conferir(`${quem} le as proprias e nao le as do outro pelo id`, proprias > 0 && alheias === 0, `${proprias} / ${alheias}`)
   }
   conferir('sem login, banco fechado', (await req('/api/banco')).status === 401)
-  for (const t of ['pluggy_contas', 'pluggy_transacoes', 'pluggy_estado', 'credenciais']) {
+  for (const t of ['pluggy_contas', 'pluggy_transacoes', 'pluggy_estado', 'credenciais', 'cofre_chave', 'cofre_itens']) {
     conferir(`tabela ${t} fechada na API generica`, (await req('/api/db', { token: eu, corpo: { tabela: t, acao: 'select' } })).status === 404)
   }
 
   console.log('\nareas so do Ruan')
-  for (const tabela of ['projetos', 'tarefas', 'eventos', 'notas', 'videos', 'entregas_mensais', 'conteudos', 'links']) {
+  for (const tabela of ['projetos', 'tarefas', 'eventos', 'notas', 'videos', 'entregas_mensais', 'links']) {
     const pedir = (token, extra) => req('/api/db', { token, corpo: { tabela, ...extra } })
     const id = `teste-${tabela}`
-    const linha = { projetos: { nome: 'x' }, tarefas: { titulo: 'x' }, eventos: { titulo: 'x', inicio: '2031-06-01T10:00' }, notas: { conteudo: 'x' }, videos: { titulo: 'x' }, entregas_mensais: { titulo: 'x', mes: 6, ano: 2031 }, conteudos: { titulo: 'x' }, links: { url: 'https://x.test' } }[tabela]
+    const linha = { projetos: { nome: 'x' }, tarefas: { titulo: 'x' }, eventos: { titulo: 'x', inicio: '2031-06-01T10:00' }, notas: { conteudo: 'x' }, videos: { titulo: 'x' }, entregas_mensais: { titulo: 'x', mes: 6, ano: 2031 }, links: { url: 'https://x.test' } }[tabela]
     const filtros = [{ col: 'id', op: 'eq', val: id }]
     const criou = await pedir(eu, { acao: 'insert', valores: { id, ...linha } })
     const dela = [
@@ -70,7 +70,7 @@ try {
     conferir(`${tabela}: a linha do Ruan segue la`, ficou.c.data?.length === 1)
     await pedir(eu, { acao: 'delete', filtros })
   }
-  for (const rpc of ['salvar_video', 'salvar_entrega', 'info_link', 'sincronizar_conteudos']) {
+  for (const rpc of ['salvar_video', 'salvar_entrega', 'info_link', 'abrir_cofre', 'salvar_cofre', 'favoritar_cofre', 'excluir_cofre', 'trocar_senha_cofre']) {
     const r = await req(`/api/rpc/${rpc}`, { token: criada.c.token, corpo: { titulo: 'x', mes: 6, ano: 2031, url: 'https://x.test' } })
     conferir(`${rpc}: nao existe para a Karol`, r.status === 404 && r.c.data === null, String(r.status))
   }

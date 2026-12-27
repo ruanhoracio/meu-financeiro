@@ -124,16 +124,6 @@ export const TABELAS: Record<string, Tabela> = {
     agora: ['criado_em'],
     so: 'eu',
   },
-  conteudos: {
-    colunas: {
-      id: 'text', titulo: 'text', roteiro: 'text', status: 'text', canais: 'json', data: 'date', link: 'text',
-      ordem: 'int', zernio_post_id: 'text', zernio_status: 'text', sincronizado_em: 'ts',
-      criado_em: 'ts', atualizado_em: 'ts',
-    },
-    idAuto: true,
-    agora: ['criado_em', 'atualizado_em'],
-    so: 'eu',
-  },
   links: {
     colunas: {
       id: 'text', url: 'text', titulo: 'text', descricao: 'text', colecao: 'text', favorito: 'bool',
