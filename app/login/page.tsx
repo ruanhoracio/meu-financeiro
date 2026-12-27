@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { supabase } from '@/lib/supabase'
 import { Eye, EyeOff, Lock, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react'
 import { DotPattern } from '@/components/ui/dot-pattern'
 
@@ -13,6 +14,12 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loggingIn, setLoggingIn] = useState(false)
   const [error, setError] = useState('')
+  // Perfil sem senha ainda (primeiro acesso): a senha digitada vira a senha.
+  const [temSenha, setTemSenha] = useState<{ eu: boolean; esposa: boolean } | null>(null)
+
+  useEffect(() => {
+    supabase.auth.estado().then(setTemSenha)
+  }, [])
 
   useEffect(() => {
     if (!loading && user) router.replace('/dashboard')
@@ -31,6 +38,10 @@ export default function LoginPage() {
       setError('Por favor, digite sua senha de acesso.')
       return
     }
+    if (criando && senhaInput.trim().length < 4) {
+      setError('A senha precisa ter pelo menos 4 caracteres.')
+      return
+    }
 
     setLoggingIn(true)
     setError('')
@@ -43,6 +54,8 @@ export default function LoginPage() {
       router.push('/dashboard')
     }
   }
+
+  const criando = !!selectedDono && temSenha !== null && !temSenha[selectedDono]
 
   return (
     <div className="login-page">
@@ -138,10 +151,12 @@ export default function LoginPage() {
                 {selectedDono === 'eu' ? '👤' : '👩'}
               </div>
               <h3 style={{ fontSize: '1.2rem', fontWeight: 600, margin: 0, color: 'var(--color-text)' }}>
-                Digite a senha do {selectedDono === 'eu' ? 'Ruan' : 'Karol'}
+                {criando ? 'Crie a senha' : 'Digite a senha'} {selectedDono === 'eu' ? 'do Ruan' : 'da Karol'}
               </h3>
               <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
-                Proteção de acesso do perfil
+                {criando
+                  ? 'Primeiro acesso: a senha que você digitar agora passa a valer em todos os aparelhos.'
+                  : 'Proteção de acesso do perfil'}
               </p>
             </div>
 
@@ -166,7 +181,7 @@ export default function LoginPage() {
                     textAlign: 'center', letterSpacing: showPassword ? 'normal' : '0.25em',
                     fontWeight: 700
                   }}
-                  placeholder="Digite sua senha de acesso"
+                  placeholder={criando ? 'Escolha uma senha' : 'Digite sua senha de acesso'}
                   value={senhaInput}
                   onChange={e => setSenhaInput(e.target.value)}
                   autoFocus
@@ -197,7 +212,7 @@ export default function LoginPage() {
                   className="btn btn-primary flex-1"
                   disabled={loggingIn || !senhaInput.trim()}
                 >
-                  {loggingIn ? 'Validando...' : 'Entrar →'}
+                  {loggingIn ? 'Validando...' : criando ? 'Criar senha e entrar →' : 'Entrar →'}
                 </button>
               </div>
             </form>

@@ -1,18 +1,12 @@
 #!/bin/zsh
-# Sobe o servidor de desenvolvimento.
-#   .claude/dev.sh            -> porta 3000, banco real
-#   .claude/dev.sh sem-banco  -> porta 3001, banco inalcancavel (testa o aviso de queda)
+# Sobe o app local: gera o site estatico e serve pelo Worker, com a API e
+# o banco D1 locais (.wrangler/state), em http://localhost:8787.
 #
-# Volume exFAT: o macOS cria AppleDouble (._*) na cache do Turbopack, que
-# parseia os nomes como numeros e morre. Descartamos a cache a cada start.
+# Volume exFAT: o macOS cria arquivos ._* que quebram o cache do Next e
+# nao podem ir para ./out; por isso o .next e descartado antes do build.
 export PATH="$HOME/.nvm/versions/node/v24.19.0/bin:$PATH"
-export COPYFILE_DISABLE=1
+export COPYFILE_DISABLE=1 WRANGLER_SEND_METRICS=false
 cd "/Volumes/SSD Ruan/IA/Antigravity/meu-financeiro"
-PORT=3000
-if [ "$1" = "sem-banco" ]; then
-  export NEXT_PUBLIC_SUPABASE_URL="http://127.0.0.1:9"
-  PORT=3001
-fi
-rm -rf .next/dev/cache/turbopack
-find .next -name '._*' -delete 2>/dev/null
-exec node node_modules/.bin/next dev -p $PORT
+rm -rf .next out
+npm run -s build:cf || exit 1
+exec node node_modules/.bin/wrangler dev --port 8787 --ip 127.0.0.1

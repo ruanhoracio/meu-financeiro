@@ -148,7 +148,7 @@ export default function FreelasPage() {
 
     const { data: jaExistem } = await supabase
       .from('freelas').select('nome_servico').eq('mes', proxMes).eq('ano', proxAno)
-    const nomesExistentes = new Set((jaExistem || []).map(f => f.nome_servico.trim().toLowerCase()))
+    const nomesExistentes = new Set<string>((jaExistem || []).map((f: any) => f.nome_servico.trim().toLowerCase()))
 
     const novos = freelas.filter(f => !nomesExistentes.has(f.nome_servico.trim().toLowerCase()))
     const pulados = freelas.length - novos.length

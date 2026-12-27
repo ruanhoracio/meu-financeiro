@@ -1,0 +1,120 @@
+// Mapa das tabelas que a API expoe, com o tipo logico de cada coluna.
+// E a lista de permissao da API: tabela ou coluna fora daqui e recusada,
+// e os nomes usados no SQL saem sempre deste arquivo, nunca do pedido.
+
+export type Tipo = 'text' | 'int' | 'dec' | 'bool' | 'json' | 'ts' | 'date'
+
+export interface Tabela {
+  colunas: Record<string, Tipo>
+  /** id gerado pelo servidor quando o pedido nao traz um */
+  idAuto: boolean
+  /** colunas preenchidas com o instante atual quando ausentes na insercao */
+  agora: string[]
+}
+
+export const TABELAS: Record<string, Tabela> = {
+  perfis: {
+    colunas: { id: 'text', dono: 'text', nome: 'text', avatar_url: 'text', updated_at: 'ts' },
+    idAuto: false,
+    agora: ['updated_at'],
+  },
+  categorias: {
+    colunas: {
+      id: 'text', nome: 'text', icone: 'text', cor: 'text', keywords: 'json',
+      created_by: 'text', created_at: 'ts',
+    },
+    idAuto: true,
+    agora: ['created_at'],
+  },
+  lancamentos: {
+    colunas: {
+      id: 'text', user_id: 'text', dono: 'text', mes: 'int', ano: 'int', categoria_id: 'text',
+      descricao: 'text', valor: 'dec', tipo: 'text', status: 'text', data_vencimento: 'date',
+      created_at: 'ts', parcela_atual: 'int', parcelas_total: 'int', origem: 'text',
+    },
+    idAuto: true,
+    agora: ['created_at'],
+  },
+  rendas: {
+    colunas: { id: 'text', user_id: 'text', dono: 'text', mes: 'int', ano: 'int', valor: 'dec' },
+    idAuto: true,
+    agora: [],
+  },
+  cofrinhos: {
+    colunas: {
+      id: 'text', nome: 'text', icone: 'text', cor: 'text', valor_alvo: 'dec', valor_atual: 'dec',
+      descricao: 'text', concluido: 'bool', created_at: 'ts', data_fim: 'date',
+    },
+    idAuto: true,
+    agora: ['created_at'],
+  },
+  aportes_cofrinhos: {
+    colunas: {
+      id: 'text', cofrinho_id: 'text', user_id: 'text', dono: 'text', valor: 'dec', data: 'date',
+      observacao: 'text', created_at: 'ts',
+    },
+    idAuto: true,
+    agora: ['created_at'],
+  },
+  freelas: {
+    colunas: {
+      id: 'text', user_id: 'text', dono: 'text', mes: 'int', ano: 'int', nome_servico: 'text',
+      valor: 'dec', recebido: 'bool', created_at: 'ts', data_pagamento: 'date',
+    },
+    idAuto: true,
+    agora: ['created_at'],
+  },
+}
+
+/** Instante atual no mesmo formato que o Supabase devolvia. */
+export function agoraIso(): string {
+  return new Date().toISOString().replace('Z', '+00:00')
+}
+
+export class ErroApi extends Error {
+  status: number
+  code: string
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.status = status
+    this.code = code
+  }
+}
+
+/** Converte um valor vindo do app para o que o SQLite guarda. */
+export function codificar(tabela: string, coluna: string, valor: unknown): unknown {
+  const tipo = TABELAS[tabela].colunas[coluna]
+  if (valor === null || valor === undefined) return null
+  switch (tipo) {
+    case 'bool':
+      return valor === true || valor === 'true' || valor === 1 ? 1 : 0
+    case 'int': {
+      const n = Number(valor)
+      if (!Number.isFinite(n)) throw new ErroApi(400, '22P02', `valor invalido para ${coluna}`)
+      return n
+    }
+    case 'dec': {
+      const n = Number(valor)
+      if (!Number.isFinite(n)) throw new ErroApi(400, '22P02', `valor invalido para ${coluna}`)
+      return Math.round(n * 100) / 100 // DECIMAL(10,2)
+    }
+    case 'json':
+      return JSON.stringify(valor)
+    default:
+      return String(valor)
+  }
+}
+
+/** Converte uma linha do SQLite para o formato que o app recebia. */
+export function decodificar(tabela: string, linha: Record<string, unknown>): Record<string, unknown> {
+  const colunas = TABELAS[tabela].colunas
+  const saida: Record<string, unknown> = {}
+  for (const [coluna, valor] of Object.entries(linha)) {
+    const tipo = colunas[coluna]
+    if (valor === null || valor === undefined) saida[coluna] = null
+    else if (tipo === 'bool') saida[coluna] = valor === 1 || valor === true
+    else if (tipo === 'json') saida[coluna] = typeof valor === 'string' ? JSON.parse(valor) : valor
+    else saida[coluna] = valor
+  }
+  return saida
+}

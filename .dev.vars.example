@@ -1,0 +1,5 @@
+# Copie para .dev.vars para rodar o Worker local (npm run dev:cf).
+# Em producao o valor real e definido com: npm run cf -- secret put SESSAO_SEGREDO
+SESSAO_SEGREDO=troque-por-um-valor-aleatorio-longo
+# Senha dos perfis no banco D1 LOCAL, usada pelos scripts de teste. Nao e a senha real.
+SENHA_TESTE_LOCAL=uma-senha-qualquer-de-teste

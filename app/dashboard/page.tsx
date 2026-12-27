@@ -171,7 +171,7 @@ export default function DashboardPage() {
         query = query.or(`dono.eq.${currentView},dono.eq.conjunto`)
       }
       const { data } = await query
-      const total = (data || []).reduce((s, l) => s + Number(l.valor), 0)
+      const total = (data || []).reduce((s: number, l: any) => s + Number(l.valor), 0)
       const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
       return { mes: meses[m - 1], total }
     }))

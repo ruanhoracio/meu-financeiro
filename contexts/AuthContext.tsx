@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { supabase } from '@/lib/supabase'
+import { supabase, sessao } from '@/lib/supabase'
 import type { ViewType } from '@/lib/database.types'
 
 type User = {
@@ -32,12 +32,7 @@ const AuthContext = createContext<AuthContextType>({
   updateSenha: async () => ({ error: null }),
 })
 
-const PROFILES = {
-  eu:     { email: 'eu@meufinanceiro.com',     dono: 'eu'     as const, defaultNome: 'Ruan'  },
-  esposa: { email: 'esposa@meufinanceiro.com', dono: 'esposa' as const, defaultNome: 'Karol' },
-}
-
-const PASSWORDS = ['MeuFinanceiro2025!', '123456', '12345678', 'password123']
+const EMAILS = { eu: 'eu@meufinanceiro.com', esposa: 'esposa@meufinanceiro.com' } as const
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser]               = useState<User | null>(null)
@@ -45,112 +40,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [currentView, setCurrentView] = useState<ViewType>('eu')
 
   useEffect(() => {
-    // Carregar sessão salva apenas se existir no localStorage
-    const local = typeof window !== 'undefined' ? localStorage.getItem('meu_financeiro_user') : null
-    if (local) {
-      try {
-        const u = JSON.parse(local)
-        loadUserProfile(u.id, u.email)
-      } catch {
-        setLoading(false)
-      }
+    // Sessao salva neste aparelho: usuario + token emitido pelo servidor.
+    const salvo = sessao.usuario()
+    if (salvo && sessao.token()) {
+      loadUserProfile(salvo)
     } else {
+      sessao.limpar()
       setLoading(false)
     }
   }, [])
 
-  async function loadUserProfile(id: string, email: string) {
-    const dono = email.includes('esposa') ? 'esposa' : 'eu'
-    const defaultNome = dono === 'esposa' ? 'Karol' : 'Ruan'
-
-    // Explicit query without select('*') to prevent schema missing column errors
-    const { data: perfil } = await supabase
+  // Confere o perfil no banco (o nome pode ter mudado em outro aparelho).
+  // Se a sessao expirou, o cliente de dados limpa tudo e leva ao login.
+  // Se o banco nao respondeu, segue com o que esta salvo: o layout mostra
+  // o aviso de conexao em vez de derrubar o login.
+  async function loadUserProfile(salvo: User) {
+    const { data: perfil, status } = await supabase
       .from('perfis')
       .select('id, dono, nome, avatar_url, updated_at')
-      .eq('dono', dono)
+      .eq('dono', salvo.dono)
       .order('updated_at', { ascending: false })
       .limit(1)
       .maybeSingle()
 
-    const nome = perfil?.nome || defaultNome
-    const realId = perfil?.id || id
-
-    if (!perfil) {
-      try {
-        await supabase.from('perfis').upsert(
-          { id: realId, dono, nome: defaultNome },
-          { onConflict: 'dono' }
-        )
-      } catch {}
+    if (status === 401) {
+      setUser(null)
+      setLoading(false)
+      return
     }
 
-    const u: User = { id: realId, email, dono, nome }
+    const u: User = { ...salvo, id: perfil?.id || salvo.id, nome: perfil?.nome || salvo.nome }
     setUser(u)
-    setCurrentView(dono as ViewType)
-    localStorage.setItem('meu_financeiro_user', JSON.stringify(u))
+    setCurrentView(u.dono as ViewType)
+    sessao.salvar(u)
     setLoading(false)
   }
 
-  const getSavedPin = (dono: 'eu' | 'esposa'): string => {
-    if (typeof window === 'undefined') return '1234'
-    const saved = localStorage.getItem(`meu_financeiro_pin_${dono}`)
-    return saved || '1234'
-  }
-
+  // A senha e conferida no servidor. No primeiro acesso de um perfil, a
+  // senha digitada passa a ser a senha dele.
   const signInAs = async (dono: 'eu' | 'esposa', inputSenha?: string) => {
-    const savedPin = getSavedPin(dono)
+    const r = await supabase.auth.entrar(dono, inputSenha ?? '')
+    if (r.erro !== null) return { error: r.erro }
 
-    if (inputSenha !== undefined && inputSenha !== savedPin) {
-      return { error: 'Senha incorreta. Tente novamente.' }
-    }
-
-    const { email, defaultNome } = PROFILES[dono]
-
-    for (const pwd of PASSWORDS) {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password: pwd })
-      if (!error && data.user) {
-        await loadUserProfile(data.user.id, email)
-        return { error: null }
-      }
-    }
-
-    const { data: suData, error: suErr } = await supabase.auth.signUp({
-      email,
-      password: PASSWORDS[0],
-    })
-
-    if (!suErr && suData.user) {
-      await supabase.from('perfis').upsert({ id: suData.user.id, dono, nome: defaultNome })
-      await loadUserProfile(suData.user.id, email)
-      return { error: null }
-    }
-
-    const fallbackId = dono === 'eu' ? '00000000-0000-0000-0000-000000000001' : '00000000-0000-0000-0000-000000000002'
-
-    const { data: perfilExistente } = await supabase
-      .from('perfis')
-      .select('nome')
-      .eq('dono', dono)
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-
-    const nomeFinal = perfilExistente?.nome || defaultNome
-    const localUser: User = { id: fallbackId, email, dono, nome: nomeFinal }
-    setUser(localUser)
+    const u: User = { ...r.usuario, email: EMAILS[dono] }
+    sessao.salvar(u, r.token)
+    setUser(u)
     setCurrentView(dono)
-    localStorage.setItem('meu_financeiro_user', JSON.stringify(localUser))
-
-    try {
-      await supabase.from('perfis').upsert({ id: fallbackId, dono, nome: nomeFinal })
-    } catch {}
-
     return { error: null }
   }
 
   const signOut = async () => {
-    try { await supabase.auth.signOut() } catch {}
-    localStorage.removeItem('meu_financeiro_user')
+    sessao.limpar()
     setUser(null)
   }
 
@@ -158,32 +98,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) return
     const updated = { ...user, nome }
     setUser(updated)
-    localStorage.setItem('meu_financeiro_user', JSON.stringify(updated))
+    sessao.salvar(updated)
 
-    try {
-      await supabase.from('perfis').upsert(
-        {
-          id: user.id,
-          dono: user.dono,
-          nome,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      )
-    } catch (e) {
-      console.error('Erro ao atualizar nome no Supabase:', e)
-    }
+    const { error } = await supabase.from('perfis').upsert(
+      {
+        id: user.id,
+        dono: user.dono,
+        nome,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    )
+    if (error) console.error('Erro ao atualizar nome:', error)
   }
 
   const updateSenha = async (novaSenha: string) => {
     if (!user) return { error: 'Usuário não autenticado' }
-    try {
-      localStorage.setItem(`meu_financeiro_pin_${user.dono}`, novaSenha)
-      return { error: null }
-    } catch (e: any) {
-      console.error('Erro ao atualizar senha:', e)
-      return { error: e.message || 'Erro ao salvar senha' }
-    }
+    return supabase.auth.trocarSenha(novaSenha)
   }
 
   return (

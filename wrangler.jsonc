@@ -19,5 +19,15 @@
     "SUPABASE_URL": "https://kuuocgrbbfjyjhwfzwbd.supabase.co",
     "SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1dW9jZ3JiYmZqeWpod2Z6d2JkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwNzU3MzEsImV4cCI6MjEwMDY1MTczMX0.YqCwYEqOVsfaMDdD2f6fZD8-MiKUZpYC6RhkZU5p2Rc"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "meu-financeiro",
+      "database_id": "21dbde87-fb20-4d77-98f4-cbf4069ecc15",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Segredo SESSAO_SEGREDO (assina o login): definido com `wrangler secret put`,
+  // e em .dev.vars para rodar local. Nunca fica neste arquivo.
   "observability": { "enabled": true }
 }
