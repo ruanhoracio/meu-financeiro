@@ -12,7 +12,7 @@ import type { Freela } from '@/lib/database.types'
 
 export default function FreelasPage() {
   const { user, loading } = useAuth()
-  const { mask } = useHideValues()
+  const { mask, maskTexto } = useHideValues()
   const { mes, ano, setMonth } = useMonth()
   const router = useRouter()
   const [freelas, setFreelas] = useState<Freela[]>([])
@@ -303,7 +303,7 @@ export default function FreelasPage() {
                 const dataFmt = f.data_pagamento ? parseDataLocal(f.data_pagamento).toLocaleDateString('pt-BR') : null
                 return (
                 <tr key={f.id} className={f.recebido ? 'row-pago' : atrasado ? 'row-atrasado' : 'row-aguardando'}>
-                  <td style={{ fontWeight: 600 }}>{f.nome_servico}</td>
+                  <td style={{ fontWeight: 600 }}>{maskTexto(f.nome_servico)}</td>
                   <td>{mask(formatCurrency(f.valor))}</td>
                   <td>
                     {!dataFmt ? (

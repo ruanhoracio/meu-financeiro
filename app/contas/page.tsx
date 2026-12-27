@@ -15,7 +15,7 @@ const MESES_NOMES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julh
 export default function ContasPage() {
   const { user, loading, currentView, setCurrentView } = useAuth()
   const { mes, ano, setMonth } = useMonth()
-  const { mask } = useHideValues()
+  const { mask, maskTexto } = useHideValues()
   const router = useRouter()
   const [lancamentos, setLancamentos] = useState<Lancamento[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
@@ -357,7 +357,7 @@ export default function ContasPage() {
                 return (
                   <tr key={l.id} style={{ borderLeft: `3px solid ${statusBorderColor(l.status)}` }}>
                     <td style={{ fontWeight: 700, fontSize: '0.95rem', maxWidth: 220 }}>
-                      <span className="truncate" style={{ display: 'block' }}>{l.descricao || '—'}</span>
+                      <span className="truncate" style={{ display: 'block' }}>{maskTexto(l.descricao || '—')}</span>
                     </td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>

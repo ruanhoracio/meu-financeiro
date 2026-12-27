@@ -12,13 +12,13 @@ const NOMES: Record<string, string> = { eu: 'Ruan', esposa: 'Karol', conjunto: '
  * Substitui a antiga tela Cartao de Credito: ver as compras, marcar a fatura
  * como paga e remover uma compra.
  */
-export default function FaturaDashboard({ compras, categorias, nomeMes, mes, ano, mask, aoMudar }: {
+export default function FaturaDashboard({ compras, categorias, nomeMes, mes, ano, mask, maskTexto, aoMudar }: {
   compras: Lancamento[]
   categorias: Categoria[]
   nomeMes: string
   mes: number
   ano: number
-  mask: (v: string) => string
+  mask: (v: string) => string; maskTexto: (v: string) => string
   aoMudar: () => void
 }) {
   const [aberta, setAberta] = useState<string | null>(null)
@@ -35,7 +35,7 @@ export default function FaturaDashboard({ compras, categorias, nomeMes, mes, ano
   }
 
   async function remover(c: Lancamento) {
-    if (!confirm(`Remover "${c.descricao || 'compra'}" (${mask(formatCurrency(Number(c.valor)))})? Ela não volta sozinha.`)) return
+    if (!confirm(`Remover "${maskTexto(c.descricao || 'compra')}" (${mask(formatCurrency(Number(c.valor)))})? Ela não volta sozinha.`)) return
     const { error } = await supabase.from('lancamentos').delete().eq('id', c.id)
     setErro(error ? 'Não consegui remover. Tente de novo.' : null)
     if (!error) aoMudar()
@@ -76,7 +76,7 @@ export default function FaturaDashboard({ compras, categorias, nomeMes, mes, ano
                   return (
                     <li key={c.id}>
                       <span>
-                        {c.descricao || 'Compra'}
+                        {maskTexto(c.descricao || 'Compra')}
                         <small>{cat ? `${cat.icone} ${cat.nome}` : '📦 Sem categoria'}</small>
                       </span>
                       <b>{mask(formatCurrency(Number(c.valor)))}</b>

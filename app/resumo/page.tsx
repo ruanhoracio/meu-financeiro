@@ -22,7 +22,7 @@ const FRASES = [
 export default function ResumoPage() {
   const { user, loading, currentView } = useAuth()
   const { mes, ano } = useMonth()
-  const { mask } = useHideValues()
+  const { mask, maskPct, hidden } = useHideValues()
   const router = useRouter()
   const [slide, setSlide] = useState(0)
   const [animating, setAnimating] = useState(false)
@@ -129,11 +129,11 @@ export default function ResumoPage() {
       <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
       <div style={slideLabel}>📊 Comparação com {formatMonth(data.prevMes, data.prevAno)}</div>
       <div style={{ ...slideValue, fontSize: '3rem' }}>
-        {data.diff > 0 ? '📈' : data.diff < 0 ? '📉' : '➡️'} {Math.abs(data.diff).toFixed(1)}%
+        {data.diff > 0 ? '📈' : data.diff < 0 ? '📉' : '➡️'} {maskPct(`${Math.abs(data.diff).toFixed(1)}%`)}
       </div>
       <div style={slideSubtext}>
-        {data.diff > 0 ? `Vocês gastaram ${Math.abs(data.diff).toFixed(1)}% a mais` :
-         data.diff < 0 ? `Vocês gastaram ${Math.abs(data.diff).toFixed(1)}% a menos` :
+        {data.diff > 0 ? `Vocês gastaram ${maskPct(`${Math.abs(data.diff).toFixed(1)}%`)} a mais` :
+         data.diff < 0 ? `Vocês gastaram ${maskPct(`${Math.abs(data.diff).toFixed(1)}%`)} a menos` :
          'Igual ao mês passado'}
       </div>
       <div style={{ marginTop: '0.5rem', fontSize: '0.875rem', opacity: 0.7 }}>
@@ -143,12 +143,12 @@ export default function ResumoPage() {
 
     <div key={3} className="has-dots" style={slideStyle('#335379', '#1E3A5F')}>
       <DotPattern color="rgba(255,255,255,0.5)" opacity={0.3} size={22} fade="center" />
-      <div style={slideLabel}>{data.sobra >= 0 ? '💰 Sobrou no mês!' : '🚨 Excedeu a renda'}</div>
-      <div style={{ ...slideValue, color: data.sobra >= 0 ? '#4FBF8B' : '#D98585' }}>
+      <div style={slideLabel}>{hidden ? '💰 Sobra do mês' : data.sobra >= 0 ? '💰 Sobrou no mês!' : '🚨 Excedeu a renda'}</div>
+      <div style={{ ...slideValue, color: hidden ? 'white' : data.sobra >= 0 ? '#4FBF8B' : '#D98585' }}>
         {data.rendaVal > 0 ? mask(formatCurrency(Math.abs(data.sobra))) : '—'}
       </div>
       <div style={slideSubtext}>
-        {data.rendaVal > 0
+        {hidden ? '' : data.rendaVal > 0
           ? data.sobra >= 0
             ? `${((data.sobra / data.rendaVal) * 100).toFixed(1)}% da renda guardada 🎉`
             : `Gastaram ${((-data.sobra / data.rendaVal) * 100).toFixed(1)}% a mais da renda`

@@ -33,8 +33,19 @@ try {
   const banco = await req('/api/banco', { token: eu })
   conferir('Ruan ve o proprio banco', banco.status === 200 && banco.c.data.contas.length === 2, banco.status)
   const dela = await req('/api/banco', { token: criada.c.token })
-  conferir('Karol nao ve o banco do Ruan', dela.status === 404 && !JSON.stringify(dela.c).includes('saldo'), JSON.stringify(dela.c))
-  conferir('nem pedindo a conta dele pelo id', (await req(`/api/banco/transacoes?mes=2026-12&conta=${banco.c.data.contas[0].id}`, { token: criada.c.token })).status === 404)
+  // cada um tem o proprio banco: ninguem pode ver o do outro, nem pedindo pelo id
+  const ids = r => (r.c?.data?.contas ?? []).map(c => c.id)
+  const so = (r, dono) => r.status === 200 && ids(r).length > 0 && r.c.data.contas.every(c => c.dono === dono)
+  conferir('Ruan recebe so contas dele', so(banco, 'eu'), ids(banco).length)
+  conferir('Karol recebe so contas dela', so(dela, 'esposa'), dela.status)
+  conferir('nenhuma compra ou fatura cruzada', [...dela.c.data.cartao, ...dela.c.data.faturas].every(x => ids(dela).includes(x.conta_id)) && [...banco.c.data.cartao, ...banco.c.data.faturas].every(x => ids(banco).includes(x.conta_id)))
+  const espiar = async (conta, token) => { const r = await req(`/api/banco/transacoes?mes=2026-12&conta=${conta}`, { token }); return r.status === 200 ? r.c.data.transacoes.length : -1 }
+  for (const [quem, meu, dele, token] of [['Karol', dela, banco, criada.c.token], ['Ruan', banco, dela, eu]]) {
+    let proprias = 0, alheias = 0
+    for (const c of ids(meu)) proprias += await espiar(c, token)
+    for (const c of ids(dele)) alheias += await espiar(c, token)
+    conferir(`${quem} le as proprias e nao le as do outro pelo id`, proprias > 0 && alheias === 0, `${proprias} / ${alheias}`)
+  }
   conferir('sem login, banco fechado', (await req('/api/banco')).status === 401)
   for (const t of ['pluggy_contas', 'pluggy_transacoes', 'pluggy_estado', 'credenciais']) {
     conferir(`tabela ${t} fechada na API generica`, (await req('/api/db', { token: eu, corpo: { tabela: t, acao: 'select' } })).status === 404)
@@ -56,7 +67,7 @@ try {
   conferir('entra, marcada como fraca', fraca.status === 200 && fraca.c.senhaFraca === true)
   conferir('banco fechado ate trocar', (await req('/api/banco', { token: fraca.c.token })).c?.error?.code === 'SENHA_FRACA')
   const troca = await req('/api/auth/senha', { token: fraca.c.token, corpo: { nova: 'teste-local-8' } })
-  conferir('troca libera (token novo)', troca.status === 200 && (await req('/api/banco', { token: troca.c.token })).c?.error?.code === 'BANCO_SEM_CONEXAO')
+  conferir('troca libera (token novo)', troca.status === 200 && (await req('/api/banco', { token: troca.c.token })).status === 200)
   conferir('sessao de antes da troca cai', (await req('/api/banco', { token: fraca.c.token })).status === 401)
 
   console.log('\nbloqueio progressivo')

@@ -2523,4 +2523,9 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--topo
 .btn-olho[aria-pressed="true"] circle { transform: scale(0.55); }
 /* campo de salario: aparece so enquanto esta sendo editado */
 .form-input.is-oculto:not(:focus) { -webkit-text-security: disc; }
+[data-oculto] .modal .form-input:not(:focus) { -webkit-text-security: disc; }
+/* com o olho fechado a barra vira enfeite: nao mostra quanto foi usado */
+[data-oculto] :is(.progress-fill, .goal-bar-fill, .nb-limite-barra i) { width: 50% !important; }
+[data-oculto] :is(.goal-bar-fill, .nb-limite-barra i) { background: var(--navy-300, #7E9CC4) !important; }
+[data-oculto] .goal-pct { color: inherit !important; }
 @media (max-width: 760px) { .app-header .btn-icon { min-width: 44px; min-height: 44px; } }

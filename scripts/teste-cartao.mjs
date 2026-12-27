@@ -8,21 +8,21 @@ const env = Object.fromEntries(readFileSync(path.join(raiz, '.dev.vars'), 'utf8'
 const sql = c => { const s = execFileSync(process.execPath, [path.join(raiz, 'node_modules/.bin/wrangler'), 'd1', 'execute', 'meu-financeiro', '--local', '--json', '--command', c], { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); return JSON.parse(s.slice(s.indexOf('[')))[0].results }
 const { token } = await fetch(B + '/api/auth/entrar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dono: 'eu', senha: env.SENHA_TESTE_LOCAL }) }).then(r => r.json())
 const sincronizar = async () => { sql("DELETE FROM pluggy_estado WHERE chave = 'eu:verificado_em'"); const r = await fetch(B + '/api/banco/verificar', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()); if (r.error || r.data.estado.erro) throw new Error(JSON.stringify(r)) }
-const cartao = () => sql("SELECT COUNT(*) n, ROUND(COALESCE(SUM(valor),0),2) s FROM lancamentos WHERE origem='cartao' AND ano=2027")[0]
+const cartao = () => sql("SELECT COUNT(*) n, ROUND(COALESCE(SUM(valor),0),2) s FROM lancamentos WHERE origem='cartao' AND dono='eu' AND ano=2027")[0]
 let ok = 0, ruim = 0
 const conferir = (t, v, d = '') => { v ? ok++ : ruim++; console.log(`  ${v ? 'ok  ' : 'ERRO'} ${t}${d ? '  (' + d + ')' : ''}`) }
 
-const antigos = "SELECT COUNT(*) n, ROUND(SUM(valor),2) s FROM lancamentos WHERE NOT (origem='cartao' AND ano=2027)"
-sql("DELETE FROM lancamentos WHERE origem='cartao' AND ano=2027"); sql('DELETE FROM pluggy_lancados')
+const antigos = "SELECT COUNT(*) n, ROUND(SUM(valor),2) s FROM lancamentos WHERE NOT (origem='cartao' AND dono='eu' AND ano=2027)"
+sql("DELETE FROM lancamentos WHERE origem='cartao' AND dono='eu' AND ano=2027"); sql("DELETE FROM pluggy_lancados WHERE dono='eu'")
 const antes = sql(antigos)[0]
 await sincronizar()
-const a = cartao(), banco = sql("SELECT COUNT(*) n, ROUND(SUM(valor),2) s FROM pluggy_transacoes t JOIN pluggy_contas c ON c.id=t.conta_id WHERE c.tipo='CREDIT' AND t.tipo='DEBIT' AND t.fatura>='2027-01'")[0]
+const a = cartao(), banco = sql("SELECT COUNT(*) n, ROUND(SUM(valor),2) s FROM pluggy_transacoes t JOIN pluggy_contas c ON c.id=t.conta_id WHERE c.dono='eu' AND c.tipo='CREDIT' AND t.tipo='DEBIT' AND t.fatura>='2027-01'")[0]
 conferir('todas as compras viraram lancamentos, com a mesma soma', a.n === banco.n && a.s === banco.s && a.n > 50, `${a.n} compras, R$ ${a.s}`)
-console.log('       por mes:', sql("SELECT mes, COUNT(*) n, ROUND(SUM(valor),2) s FROM lancamentos WHERE origem='cartao' AND ano=2027 GROUP BY mes").map(r => `${r.mes}/2027: ${r.n} · R$ ${r.s}`).join(' | '))
-console.log('       por categoria:', sql("SELECT COALESCE(c.nome,'(sem)') k, COUNT(*) n FROM lancamentos l LEFT JOIN categorias c ON c.id=l.categoria_id WHERE l.origem='cartao' AND l.ano=2027 GROUP BY 1 ORDER BY 2 DESC").map(r => `${r.k} ${r.n}`).join(', '))
+console.log('       por mes:', sql("SELECT mes, COUNT(*) n, ROUND(SUM(valor),2) s FROM lancamentos WHERE origem='cartao' AND dono='eu' AND ano=2027 GROUP BY mes").map(r => `${r.mes}/2027: ${r.n} · R$ ${r.s}`).join(' | '))
+console.log('       por categoria:', sql("SELECT COALESCE(c.nome,'(sem)') k, COUNT(*) n FROM lancamentos l LEFT JOIN categorias c ON c.id=l.categoria_id WHERE l.origem='cartao' AND l.dono='eu' AND l.ano=2027 GROUP BY 1 ORDER BY 2 DESC").map(r => `${r.k} ${r.n}`).join(', '))
 await sincronizar(); conferir('sincronizar de novo nao duplica', cartao().n === a.n)
 
-const alvo = sql('SELECT transacao_id t, lancamento_id l FROM pluggy_lancados LIMIT 3')
+const alvo = sql("SELECT transacao_id t, lancamento_id l FROM pluggy_lancados WHERE dono='eu' LIMIT 3")
 sql(`DELETE FROM lancamentos WHERE id = '${alvo[0].l}'`); await sincronizar()
 conferir('compra apagada no app nao volta', cartao().n === a.n - 1)
 

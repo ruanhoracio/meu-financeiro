@@ -64,6 +64,7 @@ function ListaMovimentos({ itens, oculto, cartao }: { itens: Movimento[]; oculto
     return [...mapa.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1))
   }, [itens, cartao])
 
+  const { maskTexto } = useHideValues()
   if (itens.length === 0) return <div className="nb-vazio">Nada por aqui neste período.</div>
 
   return (
@@ -81,11 +82,11 @@ function ListaMovimentos({ itens, oculto, cartao }: { itens: Movimento[]; oculto
               <div key={m.id} className="nb-mov">
                 <span className={`nb-mov-icone ${entrada ? 'is-entrada' : ''}`}><Icone size={16} /></span>
                 <span className="nb-mov-texto">
-                  <b>{cartao ? (m.descricao ?? '').replace(/\s\d+\/\d+$/, '') : titulo}</b>
+                  <b>{maskTexto(cartao ? (m.descricao ?? '').replace(/\s\d+\/\d+$/, '') : titulo)}</b>
                   <small>
                     {cartao ? categoriaPt(m.categoria) : sub}
                     {m.parcelas ? ` · parcela ${m.parcela}/${m.parcelas}` : ''}
-                    {cartao && m.cartao_final ? ` · final ${m.cartao_final}` : ''}
+                    {cartao && m.cartao_final && !oculto ? ` · final ${m.cartao_final}` : ''}
                   </small>
                 </span>
                 <span className={`nb-mov-valor ${entrada ? 'is-entrada' : ''}`}>
@@ -158,7 +159,7 @@ function GraficoFluxo({ movs, mes, oculto }: { movs: Movimento[]; mes: string; o
 
 export default function NubankPage() {
   const { user, loading, signInAs } = useAuth()
-  const { hidden } = useHideValues()
+  const { hidden, maskPct } = useHideValues()
   const { mes, ano, setMonth } = useMonth()
   const router = useRouter()
 
@@ -342,13 +343,13 @@ export default function NubankPage() {
   const cartoes: CartaoDoCarrossel[] = [
     {
       id: 'credito', tema: 'credito', rotulo: 'Crédito',
-      detalhe: contaCartao ? `${(contaCartao.nivel ?? '').toLowerCase()} •••• ${contaCartao.final ?? ''}`.trim() : 'cartão',
-      numero: `•••• •••• •••• ${contaCartao?.final ?? '••••'}`, titular: (user?.nome ?? '').toUpperCase(),
+      detalhe: contaCartao ? `${(contaCartao.nivel ?? '').toLowerCase()} •••• ${hidden ? '••••' : contaCartao.final ?? ''}`.trim() : 'cartão',
+      numero: `•••• •••• •••• ${(!hidden && contaCartao?.final) || '••••'}`, titular: (user?.nome ?? '').toUpperCase(),
     },
     {
       id: 'conta', tema: 'conta', rotulo: 'Conta',
-      detalhe: contaBanco ? `débito •••${contaBanco.final ?? ''}` : 'conta',
-      numero: `conta •••${contaBanco?.final ?? ''}`, titular: (user?.nome ?? '').toUpperCase(),
+      detalhe: contaBanco ? `débito •••${hidden ? '•' : contaBanco.final ?? ''}` : 'conta',
+      numero: `conta •••${hidden ? '•' : contaBanco?.final ?? ''}`, titular: (user?.nome ?? '').toUpperCase(),
     },
     {
       id: 'pix', tema: 'pix', rotulo: 'Transferências',
@@ -426,7 +427,7 @@ export default function NubankPage() {
                   <div className="nb-limite">
                     <div className="nb-limite-barra"><i style={{ width: `${usado}%` }} className={usado > 90 ? 'is-alto' : ''} /></div>
                     <div className="nb-limite-legenda">
-                      <span>{usado.toFixed(0)}% do limite usado</span>
+                      <span>{maskPct(`${usado.toFixed(0)}%`)} do limite usado</span>
                       <span>{hidden ? 'R$ ••••' : brl(contaCartao?.disponivel ?? 0)} disponíveis de {hidden ? 'R$ ••••' : brl(contaCartao?.limite ?? 0)}</span>
                     </div>
                   </div>

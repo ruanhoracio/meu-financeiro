@@ -15,7 +15,7 @@ const MESES_NOMES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julh
 export default function HistoricoPage() {
   const { user, loading, currentView } = useAuth()
   const { mes, ano } = useMonth()
-  const { mask } = useHideValues()
+  const { mask, maskPct } = useHideValues()
   const router = useRouter()
   const [lancamentosAtual, setLancamentosAtual] = useState<any[]>([])
   const [lancamentosAnterior, setLancamentosAnterior] = useState<any[]>([])
@@ -96,12 +96,12 @@ export default function HistoricoPage() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}>
             {diff > 0 ? <TrendingUp size={24} color="#EF4444" /> : diff < 0 ? <TrendingDown size={24} color="#22C55E" /> : <Minus size={24} color="#9CA3AF" />}
             <span style={{ fontSize: '1.75rem', fontWeight: 600, color: diff > 0 ? '#EF4444' : diff < 0 ? '#22C55E' : 'var(--color-text-muted)' }}>
-              {Math.abs(diff).toFixed(1)}%
+              {maskPct(`${Math.abs(diff).toFixed(1)}%`)}
             </span>
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
-            {diff > 0 ? `${Math.abs(diff).toFixed(1)}% a mais que o mês passado` :
-             diff < 0 ? `${Math.abs(diff).toFixed(1)}% a menos que o mês passado` :
+            {diff > 0 ? `${maskPct(`${Math.abs(diff).toFixed(1)}%`)} a mais que o mês passado` :
+             diff < 0 ? `${maskPct(`${Math.abs(diff).toFixed(1)}%`)} a menos que o mês passado` :
              'Igual ao mês passado'}
           </div>
         </div>
@@ -145,7 +145,7 @@ export default function HistoricoPage() {
                         #{i+1} {item.nome}
                       </span>
                       <div style={{ display: 'flex', gap: '0.75rem' }}>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{pct.toFixed(1)}%</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>{maskPct(`${pct.toFixed(1)}%`)}</span>
                         <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--color-text)' }}>{mask(formatCurrency(item.total))}</span>
                       </div>
                     </div>

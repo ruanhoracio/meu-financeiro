@@ -12,7 +12,7 @@ import type { Cofrinho, AporteCofrinho } from '@/lib/database.types'
 
 export default function CofrinhosPage() {
   const { user, loading } = useAuth()
-  const { mask } = useHideValues()
+  const { mask, maskTexto, maskPct } = useHideValues()
   const { theme } = useTheme()
   const router = useRouter()
   const [cofrinhos, setCofrinhos] = useState<Cofrinho[]>([])
@@ -241,7 +241,7 @@ export default function CofrinhosPage() {
                       {c.icone}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--color-text)' }}>{c.nome}</div>
+                      <div style={{ fontWeight: 700, fontSize: '1rem', color: 'var(--color-text)' }}>{maskTexto(c.nome)}</div>
                       {concluido && <span style={{ fontSize: '0.7rem', background: 'var(--color-status-pago-bg)', color: 'var(--color-status-pago)', padding: '0.15rem 0.4rem', borderRadius: 'var(--radius-sm)', fontWeight: 600 }}>✅ Meta atingida!</span>}
                     </div>
                   </div>
@@ -258,7 +258,7 @@ export default function CofrinhosPage() {
                 <div style={{ marginBottom: '0.625rem' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.375rem', fontSize: '0.875rem' }}>
                     <span style={{ color: 'var(--color-text-secondary)' }}>Progresso</span>
-                    <span style={{ fontWeight: 700, color: corTexto }}>{pct.toFixed(1)}%</span>
+                    <span style={{ fontWeight: 700, color: corTexto }}>{maskPct(`${pct.toFixed(1)}%`)}</span>
                   </div>
                   <div className="progress-bar" style={{ height: 10 }}>
                     <div className="progress-fill" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${corTexto}, ${corTexto}cc)` }} />
@@ -407,7 +407,7 @@ export default function CofrinhosPage() {
         <div className="modal-overlay" onClick={e => { if (e.target === e.currentTarget) setShowAporteModal(false) }}>
           <div className="modal">
             <div className="modal-header">
-              <h2 className="modal-title">{selectedCofrinho.icone} Aportar em {selectedCofrinho.nome}</h2>
+              <h2 className="modal-title">{selectedCofrinho.icone} Aportar em {maskTexto(selectedCofrinho.nome)}</h2>
               <button className="btn btn-ghost btn-icon" onClick={() => setShowAporteModal(false)}>✕</button>
             </div>
             <div className="modal-body">

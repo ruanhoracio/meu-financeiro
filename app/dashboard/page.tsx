@@ -41,7 +41,7 @@ type CategoryComparison = {
 export default function DashboardPage() {
   const { user, loading, currentView } = useAuth()
   const { mes, ano } = useMonth()
-  const { mask, hidden } = useHideValues()
+  const { mask, maskTexto, maskPct, hidden } = useHideValues()
   const router = useRouter()
   
   const [todos, setTodos] = useState<Lancamento[]>([])
@@ -227,6 +227,7 @@ export default function DashboardPage() {
   // Badge de variacao. `bomQuandoSobe` define a cor: gasto subindo e ruim,
   // pago subindo e bom. A seta continua mostrando a direcao real.
   function DeltaBadge({ delta, bomQuandoSobe }: { delta: number | null; bomQuandoSobe: boolean }) {
+    if (hidden) return null
     if (delta === null) return <span className="kpi-delta kpi-delta-neutral">Novo</span>
     if (Math.abs(delta) < 0.05) return <span className="kpi-delta kpi-delta-neutral"><Minus size={12} /> 0%</span>
     const subiu = delta > 0
@@ -239,7 +240,7 @@ export default function DashboardPage() {
     )
   }
   const tomKpi = (delta: number | null, bomQuandoSobe: boolean) =>
-    delta === null || Math.abs(delta) < 0.05 ? 'kpi-neutral' : (delta > 0) === bomQuandoSobe ? 'kpi-good' : 'kpi-bad'
+    hidden || delta === null || Math.abs(delta) < 0.05 ? 'kpi-neutral' : (delta > 0) === bomQuandoSobe ? 'kpi-good' : 'kpi-bad'
 
   // Comparações de Mês a Mês (MoM)
   const diffTotal = totalAtual - totalAnterior
@@ -315,6 +316,7 @@ export default function DashboardPage() {
         className="card card-p"
         style={{
           marginBottom: '1.5rem',
+          display: hidden ? 'none' : undefined, // o aviso conta se gastou mais ou menos
           background: economizou
             ? 'linear-gradient(135deg, rgba(31, 138, 91, 0.12), rgba(31, 138, 91, 0.03))'
             : diffTotal > 0
@@ -438,8 +440,8 @@ export default function DashboardPage() {
           </div>
 
           <div style={{ textAlign: 'right' }}>
-            <div className="goal-label">{sobraAtual >= 0 ? 'Sobra estimada' : 'Orçamento excedido'}</div>
-            <div className={`goal-value ${sobraAtual >= 0 ? 'is-good' : 'is-bad'}`}>
+            <div className="goal-label">{hidden || sobraAtual >= 0 ? 'Sobra estimada' : 'Orçamento excedido'}</div>
+            <div className={`goal-value ${hidden ? '' : sobraAtual >= 0 ? 'is-good' : 'is-bad'}`}>
               {renda > 0 ? mask(formatCurrency(sobraAtual)) : '—'}
             </div>
           </div>
@@ -450,7 +452,7 @@ export default function DashboardPage() {
             <div className="goal-pct-row">
               <div>
                 <div className="goal-label" style={{ marginBottom: '0.25rem' }}>Comprometido do salário</div>
-                <span className={`goal-pct ${pctGasto > 100 ? 'is-over' : ''}`}>{pctGasto.toFixed(1)}%</span>
+                <span className={`goal-pct ${pctGasto > 100 ? 'is-over' : ''}`}>{maskPct(`${pctGasto.toFixed(1)}%`)}</span>
               </div>
               <div className="goal-target">
                 Gasto: {mask(formatCurrency(totalAtual))}<br />
@@ -500,7 +502,7 @@ export default function DashboardPage() {
                 <DeltaBadge delta={dPago} bomQuandoSobe={true} />
               </div>
               <div className="kpi-sub">
-                {totalAtual > 0 ? `${((totalPagoAtual / totalAtual) * 100).toFixed(0)}% das contas do mês` : '—'}
+                {totalAtual > 0 ? `${maskPct(`${((totalPagoAtual / totalAtual) * 100).toFixed(0)}%`)} das contas do mês` : '—'}
               </div>
             </div>
 
@@ -545,7 +547,7 @@ export default function DashboardPage() {
       {comCartao && (
         <FaturaDashboard
           compras={todos.filter(l => l.origem === 'cartao')} categorias={categorias}
-          nomeMes={MESES_NOMES[mes]} mes={mes} ano={ano} mask={mask} aoMudar={loadData}
+          nomeMes={MESES_NOMES[mes]} mes={mes} ano={ano} mask={mask} maskTexto={maskTexto} aoMudar={loadData}
         />
       )}
 
@@ -682,7 +684,7 @@ export default function DashboardPage() {
                           }}
                         >
                           {catEconomizou ? <ArrowDownRight size={12} /> : catAumentou ? <ArrowUpRight size={12} /> : null}
-                          {cat.valAnterior === 0 && cat.valAtual > 0 ? 'Novo' : `${cat.diff > 0 ? '+' : ''}${cat.pctChange.toFixed(0)}%`}
+                          {cat.valAnterior === 0 && cat.valAtual > 0 ? 'Novo' : maskPct(`${cat.diff > 0 ? '+' : ''}${cat.pctChange.toFixed(0)}%`)}
                         </span>
                       </td>
                     </tr>
