@@ -266,24 +266,33 @@ export default function NubankPage() {
   }, [mes, ano])
 
   // ---- atualizar ----
-  // A Pluggy so aceita pedido de atualizacao feito no site dela (a API recusa
-  // conexoes de uso pessoal). O botao abre o site e o app fica conferindo ate
-  // a leitura nova chegar, por no maximo 5 minutos.
+  // A Pluggy so aceita o pedido de atualizacao feito no site dela: em conexao
+  // de uso pessoal a API recusa (MEU_PLUGGY_ITEM_UPDATE_NOT_ALLOWED) e o site
+  // nao abre dentro de outro. Entao o botao abre uma janela pequena, o app fica
+  // conferindo e fecha a janela quando a leitura nova chega.
   const estado: EstadoBanco | null = dados?.estado ?? null
   const vivo = useRef(true)
   useEffect(() => { vivo.current = true; return () => { vivo.current = false } }, [])
 
   async function atualizar() {
     const antes = estado?.bancoAtualizadoEm ?? null
-    window.open('https://meu.pluggy.ai', '_blank', 'noopener,noreferrer')
+    const [l, a] = [480, 760]
+    // sem `noopener`: com ele o app perde o controle e nao consegue fechar
+    const janela = window.open('https://passport.pluggy.ai/', 'pluggy', `popup,width=${l},height=${a},left=${Math.max(0, window.screenX + (window.outerWidth - l) / 2)},top=${Math.max(0, window.screenY + (window.outerHeight - a) / 2)}`)
+    if (!janela) { setAviso('O navegador bloqueou a janela da Pluggy. Libere os pop-ups deste site e toque de novo.'); return }
     setAguardando(true)
-    setAviso('Na aba da Pluggy, toque em Atualizar no seu banco. Os dados novos entram aqui sozinhos.')
-    for (let i = 0; i < 14 && vivo.current; i++) {
-      await new Promise(ok => setTimeout(ok, 21_000))
+    setAviso('Toque em Atualizar na janela da Pluggy. Ela fecha sozinha quando os dados chegarem.')
+    let ate = Date.now() + 5 * 60_000
+    let fechou = false
+    while (Date.now() < ate && vivo.current) {
+      await new Promise(ok => setTimeout(ok, 6_000))
       if (!vivo.current) return
+      // fechou a janela: espera so mais um pouco, para nao prender o botao
+      if (janela.closed && !fechou) { fechou = true; ate = Math.min(ate, Date.now() + 60_000) }
       await supabase.api('/api/banco/verificar', { method: 'POST' })
       const novo = await carregar()
       if (novo && novo.estado.bancoAtualizadoEm !== antes) {
+        janela.close()
         setAviso('Pronto, dados atualizados.')
         setAguardando(false)
         return

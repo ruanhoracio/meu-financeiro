@@ -10,7 +10,8 @@
 // QUANDO a Pluggy busca dados novos no banco nao depende deste app: as
 // conexoes sao do tipo "MeuPluggy" (uso pessoal), que a Pluggy atualiza
 // sozinha uma vez por dia e que recusam pedido de atualizacao pela API
-// ("MeuPluggy item cant be updated"). O app mostra a hora da ultima leitura
+// (400 MEU_PLUGGY_ITEM_UPDATE_NOT_ALLOWED, com a chave ou com connect token;
+// conferido em 27/12/2026). Conexao direta so no plano pago. O app mostra a hora da ultima leitura
 // e a da proxima.
 
 import { ErroApi, agoraIso } from './esquema'
@@ -22,7 +23,7 @@ import {
 const API = 'https://api.pluggy.ai'
 
 const JANELA_DIAS = { BANK: 10, CREDIT: 60 } as const
-const VERIFICAR_ESPERA_S = 20
+const VERIFICAR_ESPERA_S = 5
 
 type Dono = 'eu' | 'esposa'
 type Estado = Record<string, string>
