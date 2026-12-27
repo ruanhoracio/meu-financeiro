@@ -22,7 +22,6 @@ const navItems = [
   // banco de cada perfil, lido pelo Open Finance
   { href: '/nubank',          icon: WalletCards,      label: 'Meu Nubank' },
   { href: '/contas',          icon: CreditCard,       label: 'Contas & Lançamentos' },
-  { href: '/credito',         icon: CreditCard,       label: 'Cartão de Crédito' },
   { href: '/freelas',         icon: Briefcase,        label: 'Freelas' },
   { href: '/categorias',      icon: Tag,              label: 'Categorias' },
   { href: '/historico',       icon: Clock,            label: 'Histórico' },
@@ -79,7 +78,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     else setMonth(mes + 1, ano)
   }
 
-  const showViewSwitcher = !['/categorias', '/cofrinhos', '/perfil', '/credito'].includes(pathname)
+  const showViewSwitcher = !['/categorias', '/cofrinhos', '/perfil'].includes(pathname)
 
   const viewLabels = {
     eu:       user?.dono === 'eu' ? (user?.nome || 'Ruan') : 'Ruan',

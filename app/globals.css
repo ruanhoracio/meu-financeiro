@@ -2508,3 +2508,35 @@ button.badge:hover { transform: scale(1.05); }
   .btn-primary, .app-content > * { animation: none; }
   .btn, .btn svg, .btn::after, .nav-icon { transition: none !important; }
 }
+
+/* ---- Dashboard: abas "So contas" / "Com cartao" e fatura do mes ---- */
+.dash-abas {
+  display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 1.25rem; max-width: 100%;
+  border: 1px solid var(--color-border); border-radius: var(--radius-full); background: var(--glass-card);
+}
+.dash-abas button {
+  padding: 0.5rem 1.1rem; border: 0; border-radius: var(--radius-full); background: transparent;
+  color: var(--color-text-muted); font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.dash-abas button:hover { color: var(--color-text); }
+.dash-abas button[aria-pressed="true"] { background: var(--color-primary); color: var(--color-text-on-primary); font-weight: 600; }
+.dash-abas button:focus-visible, .fatura-dash-abrir:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 2px; }
+
+.fatura-dash { margin-bottom: 1.5rem; }
+.fatura-dash-titulo { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--color-text); }
+.fatura-dash-vazio { margin: 0.75rem 0 0; font-size: 0.85rem; color: var(--color-text-muted); }
+.fatura-dash-dono { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--color-border); }
+.fatura-dash-linha { display: flex; align-items: center; gap: 0.75rem 1rem; flex-wrap: wrap; color: var(--color-text); }
+.fatura-dash-abrir {
+  flex: 1; min-width: 160px; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.fatura-dash-abrir svg { transition: transform 200ms var(--ease-out); }
+.fatura-dash small { color: var(--color-text-muted); font-size: 0.775rem; }
+.fatura-dash-paga { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.8rem; font-weight: 600; color: var(--color-status-pago); }
+.fatura-dash-lista { list-style: none; margin: 0.5rem 0 0; padding: 0; max-height: 360px; overflow-y: auto; }
+.fatura-dash-lista li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--color-border); font-size: 0.85rem; color: var(--color-text); }
+.fatura-dash-lista li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fatura-dash-lista li small { display: block; }
+.fatura-dash-lista li b { white-space: nowrap; font-weight: 600; }

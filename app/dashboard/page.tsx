@@ -19,6 +19,7 @@ import {
 } from 'lucide-react'
 import type { Lancamento, Categoria } from '@/lib/database.types'
 import { DotPattern } from '@/components/ui/dot-pattern'
+import FaturaDashboard from '@/components/FaturaDashboard'
 
 const COLORS = ['#0A1F3B','#1E3A5F','#335379','#5E7B9E','#93A8C2','#B85C5C','#A14848','#1F8A5B','#3FA37A','#6B7A99','#8C7B9E','#C4CFDD']
 
@@ -43,16 +44,29 @@ export default function DashboardPage() {
   const { mask } = useHideValues()
   const router = useRouter()
   
-  const [lancamentos, setLancamentos] = useState<Lancamento[]>([])
-  const [prevLancamentos, setPrevLancamentos] = useState<Lancamento[]>([])
+  const [todos, setTodos] = useState<Lancamento[]>([])
+  const [prevTodos, setPrevTodos] = useState<Lancamento[]>([])
   const [categorias, setCategorias] = useState<Categoria[]>([])
   const [renda, setRenda] = useState(0)
   const [freelas, setFreelas] = useState({ total: 0, qtd: 0, pendente: 0, qtdPendente: 0 })
   const [prevRenda, setPrevRenda] = useState(0)
   const [rendaInput, setRendaInput] = useState('')
   const [editingRenda, setEditingRenda] = useState(false)
-  const [last6, setLast6] = useState<{ mes: string; total: number }[]>([])
+  const [historico, setHistorico] = useState<{ mes: string; contas: number; cartao: number }[]>([])
   const [loadingData, setLoadingData] = useState(true)
+
+  // Abas "So contas" / "Com cartao de credito": todos os numeros da tela seguem
+  // a escolha. Ela fica guardada neste aparelho.
+  const [comCartao, setComCartao] = useState(true)
+  useEffect(() => { setComCartao(localStorage.getItem('dashboard_cartao') !== 'nao') }, [])
+  const escolher = (sim: boolean) => {
+    setComCartao(sim)
+    localStorage.setItem('dashboard_cartao', sim ? 'sim' : 'nao')
+  }
+  const visiveis = (lista: Lancamento[]) => comCartao ? lista : lista.filter(l => l.origem !== 'cartao')
+  const lancamentos = visiveis(todos)
+  const prevLancamentos = visiveis(prevTodos)
+  const last6 = historico.map(h => ({ mes: h.mes, total: h.contas + (comCartao ? h.cartao : 0) }))
 
   const prevMes = mes === 1 ? 12 : mes - 1
   const prevAno = mes === 1 ? ano - 1 : ano
@@ -85,7 +99,7 @@ export default function DashboardPage() {
       query = query.or(`dono.eq.${currentView},dono.eq.conjunto`)
     }
     const { data } = await query.order('created_at', { ascending: false })
-    setLancamentos(data || [])
+    setTodos(data || [])
   }
 
   async function loadPrevLancamentos() {
@@ -94,7 +108,7 @@ export default function DashboardPage() {
       query = query.or(`dono.eq.${currentView},dono.eq.conjunto`)
     }
     const { data } = await query
-    setPrevLancamentos(data || [])
+    setPrevTodos(data || [])
   }
 
   async function loadCategorias() {
@@ -166,16 +180,18 @@ export default function DashboardPage() {
     }
 
     const results = await Promise.all(months.map(async ({ mes: m, ano: a }) => {
-      let query = supabase.from('lancamentos').select('valor').eq('mes', m).eq('ano', a)
+      let query = supabase.from('lancamentos').select('valor,origem').eq('mes', m).eq('ano', a)
       if (currentView !== 'conjunto') {
         query = query.or(`dono.eq.${currentView},dono.eq.conjunto`)
       }
       const { data } = await query
-      const total = (data || []).reduce((s: number, l: any) => s + Number(l.valor), 0)
+      const somar = (cartao: boolean) => (data || [])
+        .filter((l: any) => (l.origem === 'cartao') === cartao)
+        .reduce((s: number, l: any) => s + Number(l.valor), 0)
       const meses = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']
-      return { mes: meses[m - 1], total }
+      return { mes: meses[m - 1], contas: somar(false), cartao: somar(true) }
     }))
-    setLast6(results)
+    setHistorico(results)
   }
 
   async function saveRenda() {
@@ -287,6 +303,11 @@ export default function DashboardPage() {
           <Plus size={16} />
           Nova Conta
         </button>
+      </div>
+
+      <div className="dash-abas" role="group" aria-label="O que somar">
+        <button aria-pressed={!comCartao} onClick={() => escolher(false)}>Só contas</button>
+        <button aria-pressed={comCartao} onClick={() => escolher(true)}>Com cartão de crédito</button>
       </div>
 
       {/* Caixa de Insights e Avisos Inteligentes (Caixinha Pedida pelo Usuário) */}
@@ -520,6 +541,13 @@ export default function DashboardPage() {
           </div>
         )
       })()}
+
+      {comCartao && (
+        <FaturaDashboard
+          compras={todos.filter(l => l.origem === 'cartao')} categorias={categorias}
+          nomeMes={MESES_NOMES[mes]} mes={mes} ano={ano} mask={mask} aoMudar={loadData}
+        />
+      )}
 
       {/* Gráficos em Linha */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '1.25rem', marginBottom: '1.5rem' }}>
