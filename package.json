@@ -13,14 +13,14 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p worker",
     "migrar": "node scripts/migrar-dados.mjs",
     "paridade": "node --no-warnings scripts/paridade.mjs",
-    "teste:escrita": "node --no-warnings scripts/teste-escrita.mjs"
+    "teste:escrita": "node --no-warnings scripts/teste-escrita.mjs",
+    "teste:seguranca": "node --no-warnings scripts/teste-seguranca.mjs"
   },
   "dependencies": {
     "date-fns": "^4.4.0",
     "html2canvas": "^1.4.1",
     "lucide-react": "^1.27.0",
     "next": "16.2.12",
-    "papaparse": "^5.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.10.1",
@@ -29,7 +29,6 @@
   "devDependencies": {
     "@types/html2canvas": "^0.5.35",
     "@types/node": "^20",
-    "@types/papaparse": "^5.5.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5",

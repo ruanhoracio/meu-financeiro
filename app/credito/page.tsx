@@ -8,7 +8,7 @@ import { useHideValues } from '@/contexts/HideValuesContext'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { formatCurrency } from '@/lib/utils'
-import { Check, Trash2, Pencil, Upload, RotateCcw, CheckCircle2, CreditCard } from 'lucide-react'
+import { Check, Trash2, Pencil, RotateCcw, CheckCircle2, CreditCard } from 'lucide-react'
 import type { Lancamento, Categoria } from '@/lib/database.types'
 
 const DONOS = ['eu', 'esposa'] as const
@@ -79,7 +79,7 @@ export default function CreditoPage() {
 
   async function zerarCartao(dono?: 'eu' | 'esposa') {
     const targetText = dono ? `do cartão de ${DONO_LABELS[dono]}` : 'de TODOS os cartões'
-    if (!confirm(`Tem certeza que deseja zerar/apagar os lançamentos ${targetText} em ${MESES_NOMES[mes]}? Você poderá importar o extrato novamente.`)) return
+    if (!confirm(`Tem certeza que deseja zerar/apagar os lançamentos ${targetText} em ${MESES_NOMES[mes]}? As compras zeradas não voltam sozinhas.`)) return
 
     let query = supabase
       .from('lancamentos')
@@ -122,7 +122,7 @@ export default function CreditoPage() {
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
           <h1 className="page-title">Cartão de Crédito</h1>
-          <p className="page-subtitle">Faturas de Ruan & Karol — {MESES_NOMES[mes]} / {ano}</p>
+          <p className="page-subtitle">Faturas de {MESES_NOMES[mes]} / {ano} · as compras entram sozinhas do banco</p>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button
@@ -133,17 +133,10 @@ export default function CreditoPage() {
             <RotateCcw size={16} />
             Zerar Cartões ({MESES_NOMES[mes]})
           </button>
-          <button
-            className="btn btn-primary"
-            onClick={() => router.push('/importar')}
-          >
-            <Upload size={16} />
-            Importar Extrato
-          </button>
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(400px, 100%), 1fr))', gap: '1.5rem' }}>
         {DONOS.map(dono => {
           const items = porDono(dono)
           const total = items.reduce((s, l) => s + Number(l.valor), 0)
@@ -204,14 +197,6 @@ export default function CreditoPage() {
               {items.length === 0 ? (
                 <div style={{ padding: '2.5rem', textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
                   Nenhuma compra no cartão este mês.
-                  <div style={{ marginTop: '0.75rem' }}>
-                    <button
-                      className="btn btn-primary btn-sm"
-                      onClick={() => router.push('/importar')}
-                    >
-                      <Upload size={14} /> Subir Extrato
-                    </button>
-                  </div>
                 </div>
               ) : (
                 <div style={{ overflowX: 'auto' }}>

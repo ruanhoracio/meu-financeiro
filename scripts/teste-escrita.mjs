@@ -163,10 +163,15 @@ console.log('\nperfil e senha')
   const errada = await db.auth.entrar('eu', 'senha-errada-de-teste')
   conferir('senha errada e recusada', errada.erro !== null)
   conferir('senha curta e recusada na troca', (await db.auth.trocarSenha('123')).error !== null)
-  semErro('troca de senha', await db.auth.trocarSenha(env.SENHA_TESTE_LOCAL + '-nova'))
+  conferir('senha so com numeros e recusada', (await db.auth.trocarSenha('1234567890')).error !== null)
+  const troca = await db.auth.trocarSenha(env.SENHA_TESTE_LOCAL + '-nova')
+  semErro('troca de senha', troca)
+  conferir('sessao antiga cai apos a troca', (await db.from('rendas').select('id').limit(1)).status === 401)
+  token = troca.token
+  conferir('sessao nova funciona', !(await db.from('rendas').select('id').limit(1)).error)
   conferir('senha antiga para de valer', (await db.auth.entrar('eu', env.SENHA_TESTE_LOCAL)).erro !== null)
   conferir('senha nova vale', (await db.auth.entrar('eu', env.SENHA_TESTE_LOCAL + '-nova')).erro === null)
-  await db.auth.trocarSenha(env.SENHA_TESTE_LOCAL)
+  token = (await db.auth.trocarSenha(env.SENHA_TESTE_LOCAL)).token
 
   const foto = await fetch(base + antes.data.avatar_url)
   conferir('foto de perfil e servida', foto.ok && (await foto.arrayBuffer()).byteLength > 1000, `${foto.status}`)

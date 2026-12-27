@@ -19,6 +19,8 @@ type AuthContextType = {
   signOut: () => Promise<void>
   updateNome: (nome: string) => Promise<void>
   updateSenha: (novaSenha: string) => Promise<{ error: string | null }>
+  /** a senha atual e fraca: o layout exige a troca antes de continuar */
+  senhaFraca: boolean
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -30,6 +32,7 @@ const AuthContext = createContext<AuthContextType>({
   signOut: async () => {},
   updateNome: async () => {},
   updateSenha: async () => ({ error: null }),
+  senhaFraca: false,
 })
 
 const EMAILS = { eu: 'eu@meufinanceiro.com', esposa: 'esposa@meufinanceiro.com' } as const
@@ -38,8 +41,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser]               = useState<User | null>(null)
   const [loading, setLoading]         = useState(true)
   const [currentView, setCurrentView] = useState<ViewType>('eu')
+  const [senhaFraca, setSenhaFraca] = useState(false)
 
   useEffect(() => {
+    setSenhaFraca(sessao.senhaFraca())
     // Sessao salva neste aparelho: usuario + token emitido pelo servidor.
     const salvo = sessao.usuario()
     if (salvo && sessao.token()) {
@@ -84,6 +89,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const u: User = { ...r.usuario, email: EMAILS[dono] }
     sessao.salvar(u, r.token)
+    sessao.marcarSenhaFraca(r.senhaFraca)
+    setSenhaFraca(r.senhaFraca)
     setUser(u)
     setCurrentView(dono)
     return { error: null }
@@ -91,6 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     sessao.limpar()
+    setSenhaFraca(false)
     setUser(null)
   }
 
@@ -114,11 +122,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updateSenha = async (novaSenha: string) => {
     if (!user) return { error: 'Usuário não autenticado' }
-    return supabase.auth.trocarSenha(novaSenha)
+    const r = await supabase.auth.trocarSenha(novaSenha)
+    if (r.error || !r.token) return { error: r.error ?? 'Erro ao salvar senha' }
+    // o servidor devolve um token novo, ja com a senha forte
+    sessao.salvar(user, r.token)
+    sessao.marcarSenhaFraca(false)
+    setSenhaFraca(false)
+    return { error: null }
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, currentView, setCurrentView, signInAs, updateNome, updateSenha, signOut }}>
+    <AuthContext.Provider value={{ user, loading, currentView, setCurrentView, signInAs, updateNome, updateSenha, signOut, senhaFraca }}>
       {children}
     </AuthContext.Provider>
   )

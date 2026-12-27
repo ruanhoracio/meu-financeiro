@@ -12,8 +12,8 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
-  // 09:00 UTC = 06:00 em Brasilia
-  "triggers": { "crons": ["0 9 * * *"] },
+  // A cada 10 min: ver scheduled() em worker/index.ts
+  "triggers": { "crons": ["*/10 * * * *"] },
   "vars": {
     // A chave anon do Supabase ja e publica (vai no bundle do navegador).
     "SUPABASE_URL": "https://kuuocgrbbfjyjhwfzwbd.supabase.co",
@@ -27,7 +27,8 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Segredo SESSAO_SEGREDO (assina o login): definido com `wrangler secret put`,
-  // e em .dev.vars para rodar local. Nunca fica neste arquivo.
+  // Segredos, definidos com `wrangler secret put` e em .dev.vars para rodar
+  // local, nunca neste arquivo: SESSAO_SEGREDO (assina o login) e
+  // PLUGGY_* / PLUGGY_ESPOSA_* (leitura do Nubank de cada um).
   "observability": { "enabled": true }
 }

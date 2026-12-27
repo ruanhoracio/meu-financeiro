@@ -22,6 +22,11 @@ export type OpcoesCliente = {
 
 const CHAVE_TOKEN = 'meu_financeiro_token'
 const CHAVE_USUARIO = 'meu_financeiro_user'
+const CHAVE_FRACA = 'meu_financeiro_senha_fraca'
+
+/** Mesma regra do servidor (worker/auth.ts). */
+export const SENHA_MIN = 8
+export const senhaForte = (s: string) => s.length >= SENHA_MIN && /[a-zA-Z]/.test(s) && /\d/.test(s)
 
 export type UserProfile = {
   id: string
@@ -184,6 +189,9 @@ export function criarCliente(opcoes: OpcoesCliente) {
   return {
     from: (tabela: string) => new Consulta(opcoes, tabela),
 
+    /** Chamada autenticada a uma rota propria da API (ex.: /api/banco). */
+    api: (rota: string, init: RequestInit = {}): Promise<Resultado> => chamar(opcoes, rota, init),
+
     rpc: (nome: string, argumentos: Linha): Promise<Resultado> =>
       chamar(opcoes, `/api/rpc/${nome}`, {
         method: 'POST',
@@ -222,7 +230,7 @@ export function criarCliente(opcoes: OpcoesCliente) {
       },
 
       entrar: async (dono: 'eu' | 'esposa', senha: string): Promise<
-        { usuario: UserProfile; token: string; criou: boolean; erro: null } | { usuario: null; erro: string }
+        { usuario: UserProfile; token: string; criou: boolean; senhaFraca: boolean; erro: null } | { usuario: null; erro: string }
       > => {
         try {
           const res = await fetch(`${opcoes.base}/api/auth/entrar`, {
@@ -232,19 +240,27 @@ export function criarCliente(opcoes: OpcoesCliente) {
           })
           const corpo: any = await res.json().catch(() => null)
           if (!res.ok) return { usuario: null, erro: corpo?.error?.message || 'Não foi possível entrar. Tente de novo.' }
-          return { usuario: corpo.usuario, token: corpo.token, criou: corpo.criou, erro: null }
+          return { usuario: corpo.usuario, token: corpo.token, criou: corpo.criou, senhaFraca: !!corpo.senhaFraca, erro: null }
         } catch {
           return { usuario: null, erro: 'Sem conexão com o servidor. Tente de novo.' }
         }
       },
 
-      trocarSenha: async (nova: string): Promise<{ error: string | null }> => {
-        const r = await chamar(opcoes, '/api/auth/senha', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nova }),
-        })
-        return { error: r.error ? r.error.message || 'Erro ao salvar senha' : null }
+      /** Em caso de sucesso devolve o token novo, que substitui o atual. */
+      trocarSenha: async (nova: string): Promise<{ error: string | null; token: string | null }> => {
+        const token = opcoes.token()
+        try {
+          const res = await fetch(`${opcoes.base}/api/auth/senha`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+            body: JSON.stringify({ nova }),
+          })
+          const corpo: any = await res.json().catch(() => null)
+          if (!res.ok) return { error: corpo?.error?.message || 'Erro ao salvar senha', token: null }
+          return { error: null, token: corpo?.token ?? null }
+        } catch {
+          return { error: 'Sem conexão com o servidor. Tente de novo.', token: null }
+        }
       },
     },
   }
@@ -266,10 +282,18 @@ export const sessao = {
     localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario))
     if (token) localStorage.setItem(CHAVE_TOKEN, token)
   },
+  /** A senha atual nao atende a regra: o app exige a troca. */
+  senhaFraca: (): boolean => {
+    try { return typeof localStorage !== 'undefined' && localStorage.getItem(CHAVE_FRACA) === '1' } catch { return false }
+  },
+  marcarSenhaFraca: (fraca: boolean) => {
+    try { fraca ? localStorage.setItem(CHAVE_FRACA, '1') : localStorage.removeItem(CHAVE_FRACA) } catch {}
+  },
   limpar: () => {
     try {
       localStorage.removeItem(CHAVE_USUARIO)
       localStorage.removeItem(CHAVE_TOKEN)
+      localStorage.removeItem(CHAVE_FRACA)
     } catch {}
   },
 }

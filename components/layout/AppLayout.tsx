@@ -7,22 +7,22 @@ import { useHideValues } from '@/contexts/HideValuesContext'
 import { useMonth } from '@/contexts/MonthContext'
 import {
   LayoutDashboard, CreditCard, Tag, Clock,
-  PiggyBank, Upload, FileBarChart, LogOut,
+  PiggyBank, FileBarChart, LogOut,
   Moon, Sun, Menu, X, ChevronLeft, ChevronRight,
-  Eye, EyeOff, UserCog, FileSpreadsheet, Briefcase,
+  Eye, EyeOff, UserCog, Briefcase, WalletCards,
 } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { formatMonth } from '@/lib/utils'
-import ExtratoReminder from '@/components/ExtratoReminder'
+import SenhaForteObrigatoria from '@/components/SenhaForteObrigatoria'
 import { useConexaoBanco, ConexaoBanner } from '@/components/ConexaoBanco'
 
 const navItems = [
   { href: '/dashboard',       icon: LayoutDashboard, label: 'Dashboard' },
+  // banco de cada perfil, lido pelo Open Finance
+  { href: '/nubank',          icon: WalletCards,      label: 'Meu Nubank' },
   { href: '/contas',          icon: CreditCard,       label: 'Contas & Lançamentos' },
   { href: '/credito',         icon: CreditCard,       label: 'Cartão de Crédito' },
-  { href: '/importar',        icon: Upload,           label: 'Importar Extrato Nubank' },
-  { href: '/importar-sheets', icon: FileSpreadsheet,  label: 'Importar Google Sheets' },
   { href: '/freelas',         icon: Briefcase,        label: 'Freelas' },
   { href: '/categorias',      icon: Tag,              label: 'Categorias' },
   { href: '/historico',       icon: Clock,            label: 'Histórico' },
@@ -55,6 +55,20 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       })
   }, [user])
 
+  // Luz que segue o cursor na borda dos cards (ver EFEITOS em globals.css).
+  useEffect(() => {
+    if (!window.matchMedia('(hover: hover)').matches) return
+    const mover = (e: PointerEvent) => {
+      const card = (e.target as Element | null)?.closest?.<HTMLElement>('.kpi-card, .summary-card, .cofrinho-card, .nb-card')
+      if (!card) return
+      const r = card.getBoundingClientRect()
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`)
+      card.style.setProperty('--my', `${e.clientY - r.top}px`)
+    }
+    window.addEventListener('pointermove', mover, { passive: true })
+    return () => window.removeEventListener('pointermove', mover)
+  }, [])
+
   const prevMonth = () => {
     if (mes === 1) setMonth(12, ano - 1)
     else setMonth(mes - 1, ano)
@@ -75,6 +89,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="app-layout">
+      <SenhaForteObrigatoria />
       {sidebarOpen && (
         <div
           className="sidebar-overlay"
@@ -232,7 +247,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         <ConexaoBanner {...conexao} />
-        {conexao.estado !== 'fora' && <ExtratoReminder />}
 
         <div className={`app-content ${conexao.estado === 'fora' ? 'is-offline' : ''}`} aria-hidden={conexao.estado === 'fora'}>
           {children}

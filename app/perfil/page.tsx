@@ -353,7 +353,7 @@ export default function PerfilPage() {
               className="form-input"
               value={novaSenha}
               onChange={e => setNovaSenha(e.target.value)}
-              placeholder="Digite a nova senha (mínimo 4 caracteres)"
+              placeholder="Nova senha: 8+ caracteres, com letras e números"
             />
             <div style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.375rem' }}>
               Esta senha será solicitada ao clicar no seu perfil, em qualquer aparelho.

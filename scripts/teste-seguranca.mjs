@@ -1,0 +1,77 @@
+// Confere as protecoes de login e dos dados do banco contra o Worker LOCAL.
+//   node scripts/teste-seguranca.mjs
+// Usa o perfil "esposa" do banco D1 local e o apaga de `credenciais` no fim.
+import { execFileSync } from 'node:child_process'
+import { createHmac, pbkdf2Sync, randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const raiz = path.resolve(import.meta.dirname, '..')
+const B = 'http://127.0.0.1:8787'
+const env = Object.fromEntries(readFileSync(path.join(raiz, '.dev.vars'), 'utf8').split('\n')
+  .filter(l => l.includes('=') && !l.startsWith('#')).map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]))
+const sql = c => execFileSync(process.execPath, [path.join(raiz, 'node_modules/.bin/wrangler'), 'd1', 'execute', 'meu-financeiro', '--local', '--command', c], { cwd: raiz, stdio: 'pipe' })
+const req = async (rota, { token, corpo, metodo } = {}) => {
+  const r = await fetch(B + rota, { method: metodo ?? (corpo ? 'POST' : 'GET'), headers: { ...(corpo ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: corpo ? JSON.stringify(corpo) : undefined })
+  return { status: r.status, c: await r.json().catch(() => null), h: r.headers }
+}
+const entrar = (dono, senha) => req('/api/auth/entrar', { corpo: { dono, senha } })
+const forjar = dados => { const c = Buffer.from(JSON.stringify(dados)).toString('base64url'); return `v1.${c}.${createHmac('sha256', env.SESSAO_SEGREDO).update(c).digest('base64url')}` }
+
+let ok = 0, falhou = 0
+const conferir = (t, v, d = '') => { v ? ok++ : falhou++; console.log(`  ${v ? 'ok  ' : 'ERRO'} ${t}${v ? '' : ' -> ' + d}`) }
+
+sql("DELETE FROM credenciais WHERE dono = 'esposa'")
+try {
+  console.log('\nsenha forte')
+  for (const s of ['1234', '12345678', 'somenteletras']) conferir(`primeiro acesso recusa "${s}"`, (await entrar('esposa', s)).status === 400)
+  const criada = await entrar('esposa', 'teste-local-9')
+  conferir('aceita senha forte', criada.status === 200 && !criada.c.senhaFraca)
+
+  console.log('\nisolamento entre perfis')
+  const eu = (await entrar('eu', env.SENHA_TESTE_LOCAL)).c.token
+  const banco = await req('/api/banco', { token: eu })
+  conferir('Ruan ve o proprio banco', banco.status === 200 && banco.c.data.contas.length === 2, banco.status)
+  const dela = await req('/api/banco', { token: criada.c.token })
+  conferir('Karol nao ve o banco do Ruan', dela.status === 404 && !JSON.stringify(dela.c).includes('saldo'), JSON.stringify(dela.c))
+  conferir('nem pedindo a conta dele pelo id', (await req(`/api/banco/transacoes?mes=2026-12&conta=${banco.c.data.contas[0].id}`, { token: criada.c.token })).status === 404)
+  conferir('sem login, banco fechado', (await req('/api/banco')).status === 401)
+  for (const t of ['pluggy_contas', 'pluggy_transacoes', 'pluggy_estado', 'credenciais']) {
+    conferir(`tabela ${t} fechada na API generica`, (await req('/api/db', { token: eu, corpo: { tabela: t, acao: 'select' } })).status === 404)
+  }
+
+  console.log('\nsessao')
+  const agora = Date.now(), dia = 86_400_000
+  sql("UPDATE credenciais SET atualizado_em = '2026-01-01T00:00:00.000+00:00' WHERE dono = 'esposa'")
+  const antiga = forjar({ dono: 'esposa', iat: agora - 25 * 3_600_000, f: true, exp: agora + dia })
+  conferir('senha digitada ha mais de 24 h: app abre', (await req('/api/db', { token: antiga, corpo: { tabela: 'rendas', acao: 'select', limite: 1 } })).status === 200)
+  conferir('...mas o banco pede a senha de novo', (await req('/api/banco', { token: antiga })).c?.error?.code === 'REAUTH')
+  conferir('sessao vencida e recusada', (await req('/api/db', { token: forjar({ dono: 'esposa', iat: agora - 31 * dia, f: true, exp: agora - dia }), corpo: { tabela: 'rendas', acao: 'select' } })).status === 401)
+  conferir('token do formato antigo e recusado', (await req('/api/db', { token: forjar({ dono: 'esposa', exp: agora + 300 * dia }), corpo: { tabela: 'rendas', acao: 'select' } })).status === 401)
+
+  console.log('\nsenha fraca criada antes da regra')
+  const sal = randomBytes(16)
+  sql(`UPDATE credenciais SET sal = '${sal.toString('base64url')}', hash = '${pbkdf2Sync('1234', sal, 100_000, 32, 'sha256').toString('base64url')}' WHERE dono = 'esposa'`)
+  const fraca = await entrar('esposa', '1234')
+  conferir('entra, marcada como fraca', fraca.status === 200 && fraca.c.senhaFraca === true)
+  conferir('banco fechado ate trocar', (await req('/api/banco', { token: fraca.c.token })).c?.error?.code === 'SENHA_FRACA')
+  const troca = await req('/api/auth/senha', { token: fraca.c.token, corpo: { nova: 'teste-local-8' } })
+  conferir('troca libera (token novo)', troca.status === 200 && (await req('/api/banco', { token: troca.c.token })).c?.error?.code === 'BANCO_SEM_CONEXAO')
+  conferir('sessao de antes da troca cai', (await req('/api/banco', { token: fraca.c.token })).status === 401)
+
+  console.log('\nbloqueio progressivo')
+  for (const minutos of [5, 15, 60]) {
+    let r; for (let i = 0; i < 5; i++) r = await entrar('esposa', 'errada-000')
+    conferir(`5 erros bloqueiam por ${minutos} min`, r.status === 429 && r.c.error.message.includes(`${minutos} min`), r.c?.error?.message)
+    conferir('senha certa tambem espera', (await entrar('esposa', 'teste-local-8')).status === 429)
+    sql("UPDATE credenciais SET bloqueado_ate = NULL WHERE dono = 'esposa'")
+  }
+
+  console.log('\ncabecalhos')
+  const h = (await fetch(B + '/login')).headers
+  for (const n of ['content-security-policy', 'x-frame-options', 'strict-transport-security', 'x-content-type-options']) conferir(n, !!h.get(n))
+} finally {
+  sql("DELETE FROM credenciais WHERE dono = 'esposa'")
+}
+console.log(`\n${ok} ok · ${falhou} falha(s)`)
+process.exit(falhou ? 1 : 0)

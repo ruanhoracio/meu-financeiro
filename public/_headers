@@ -1,0 +1,14 @@
+# Cabecalhos de seguranca de todas as paginas (servidas pela Cloudflare).
+#
+# - Nao deixa o app ser aberto dentro de outro site (clickjacking).
+# - connect-src 'self': o navegador so pode enviar dados para o proprio app,
+#   entao um script indevido nao tem para onde mandar nada.
+# - 'unsafe-inline' em script e inevitavel: o Next exportado estatico
+#   carrega os dados das paginas em scripts inline.
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob: data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'

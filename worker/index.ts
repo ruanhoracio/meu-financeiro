@@ -7,12 +7,16 @@
 
 import { ErroApi, agoraIso } from './esquema'
 import { executar, salvarCofrinho, type Pedido } from './consulta'
-import { autenticar, entrar, estado, trocarSenha } from './auth'
+import { autenticar, entrar, estado, exigirSenhaRecente, trocarSenha } from './auth'
+import { apiBanco, tick } from './pluggy'
 
 const AVATAR_MAX = 1024 * 1024
 
 function json(corpo: unknown, status = 200): Response {
-  return Response.json(corpo, { status, headers: { 'Cache-Control': 'no-store' } })
+  return Response.json(corpo, {
+    status,
+    headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' },
+  })
 }
 
 async function lerJson<T>(request: Request): Promise<T> {
@@ -64,7 +68,8 @@ async function api(request: Request, env: Env, rota: string): Promise<Response> 
   }
 
   // ---- daqui para baixo, so com sessao valida ----
-  const dono = await autenticar(request, env)
+  const sessao = await autenticar(request, env)
+  const dono = sessao.dono
 
   if (rota === '/api/db' && metodo === 'POST') {
     return json({ data: await executar(env.DB, await lerJson<Pedido>(request)), error: null })
@@ -87,6 +92,12 @@ async function api(request: Request, env: Env, rota: string): Promise<Response> 
     return json({ data: { path: dono }, error: null })
   }
 
+  if (rota === '/api/banco' || rota.startsWith('/api/banco/')) {
+    // dados bancarios: so com senha forte digitada nas ultimas 24 h
+    exigirSenhaRecente(sessao)
+    return json({ data: await apiBanco(request, env, rota, dono), error: null })
+  }
+
   throw new ErroApi(404, 'ROTA', 'rota nao encontrada')
 }
 
@@ -105,7 +116,11 @@ export default {
     }
   },
 
-  async scheduled(_controller, env, ctx): Promise<void> {
-    ctx.waitUntil(pingSupabase(env))
+  // Um unico cron, a cada 10 min: confere a Pluggy e, uma vez por dia
+  // (09:00 UTC), faz a leitura que mantem o Supabase de reserva acordado.
+  async scheduled(controller, env, ctx): Promise<void> {
+    ctx.waitUntil(tick(env))
+    const quando = new Date(controller.scheduledTime)
+    if (quando.getUTCHours() === 9 && quando.getUTCMinutes() < 10) ctx.waitUntil(pingSupabase(env))
   },
 } satisfies ExportedHandler<Env>

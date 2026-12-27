@@ -2,8 +2,15 @@
 //
 // A senha e guardada como hash PBKDF2 em `credenciais` e conferida aqui,
 // no servidor. Quem acerta recebe um token assinado (HMAC) que o app
-// manda em toda chamada. No Supabase a senha era comparada no proprio
-// navegador e a API do banco aceitava qualquer um com a chave publica.
+// manda em toda chamada.
+//
+// Camadas de protecao:
+// - Senha forte obrigatoria (8+ caracteres, com letras e numeros). Quem
+//   ainda tem senha fraca consegue entrar, mas o token sai marcado e o app
+//   obriga a troca; os dados do banco ficam fechados ate la.
+// - Senha errada 5 vezes bloqueia o perfil; cada bloqueio dura mais.
+// - A sessao vale 30 dias. Os dados do banco exigem que a senha tenha sido
+//   digitada nas ultimas 24 h (ver exigirSenhaRecente).
 //
 // Primeiro acesso: enquanto um perfil nao tem senha, a primeira senha
 // digitada para ele passa a ser a senha.
@@ -18,10 +25,15 @@ const PADRAO: Record<Dono, { id: string; nome: string; email: string }> = {
 }
 
 const ITERACOES = 100_000
-const VALIDADE_DIAS = 365
+const VALIDADE_DIAS = 30
 const MAX_FALHAS = 5
-const BLOQUEIO_MIN = 5
-export const SENHA_MIN = 4
+const BLOQUEIOS_MIN = [5, 15, 60]
+const SENHA_RECENTE_H = 24
+export const SENHA_MIN = 8
+
+export const senhaForte = (s: string) => s.length >= SENHA_MIN && /[a-zA-Z]/.test(s) && /\d/.test(s)
+
+export type Sessao = { dono: Dono; forte: boolean; provadaEm: number }
 
 const enc = new TextEncoder()
 
@@ -60,14 +72,16 @@ function segredoDe(env: Env): string {
   return env.SESSAO_SEGREDO
 }
 
-async function emitirToken(env: Env, dono: Dono): Promise<string> {
-  const corpo = b64url(enc.encode(JSON.stringify({ dono, exp: Date.now() + VALIDADE_DIAS * 86_400_000 })))
+/** `iat` e o momento em que a senha foi digitada; `f` diz se ela e forte. */
+async function emitirToken(env: Env, dono: Dono, forte: boolean): Promise<string> {
+  const agora = Date.now()
+  const corpo = b64url(enc.encode(JSON.stringify({ dono, iat: agora, f: forte, exp: agora + VALIDADE_DIAS * 86_400_000 })))
   const assinatura = await crypto.subtle.sign('HMAC', await chaveHmac(segredoDe(env)), enc.encode(corpo))
   return `v1.${corpo}.${b64url(assinatura)}`
 }
 
-/** Devolve o dono do token, ou lanca 401. */
-export async function autenticar(request: Request, env: Env): Promise<Dono> {
+/** Devolve a sessao do token, ou lanca 401. */
+export async function autenticar(request: Request, env: Env): Promise<Sessao> {
   const negar = () => new ErroApi(401, 'SESSAO', 'sessao invalida ou expirada')
   const cabecalho = request.headers.get('Authorization') ?? ''
   const [versao, corpo, assinatura] = cabecalho.replace(/^Bearer\s+/i, '').split('.')
@@ -81,9 +95,25 @@ export async function autenticar(request: Request, env: Env): Promise<Dono> {
   }
   if (!valido) throw negar()
 
-  const dados = JSON.parse(new TextDecoder().decode(deB64url(corpo))) as { dono: Dono; exp: number }
+  const dados = JSON.parse(new TextDecoder().decode(deB64url(corpo))) as { dono: Dono; exp: number; iat?: number; f?: boolean }
   if ((dados.dono !== 'eu' && dados.dono !== 'esposa') || Date.now() > dados.exp) throw negar()
-  return dados.dono
+  // tokens antigos (sem iat, validade de 1 ano) deixam de valer: e so entrar de novo
+  if (typeof dados.iat !== 'number') throw negar()
+  // sessao aberta antes da ultima troca de senha deixa de valer
+  const cred = await env.DB.prepare('SELECT atualizado_em FROM credenciais WHERE dono = ?')
+    .bind(dados.dono).first<{ atualizado_em: string }>()
+  if (!cred || dados.iat < Date.parse(cred.atualizado_em)) throw negar()
+  return { dono: dados.dono, forte: dados.f === true, provadaEm: dados.iat }
+}
+
+/** Para dados sensiveis: senha forte, e digitada ha pouco. */
+export function exigirSenhaRecente(sessao: Sessao): void {
+  if (!sessao.forte) {
+    throw new ErroApi(403, 'SENHA_FRACA', 'Crie uma senha forte para ver os dados do banco.')
+  }
+  if (Date.now() - sessao.provadaEm > SENHA_RECENTE_H * 3_600_000) {
+    throw new ErroApi(401, 'REAUTH', 'Confirme sua senha para abrir os dados do banco.')
+  }
 }
 
 function validarDono(dono: unknown): Dono {
@@ -92,8 +122,8 @@ function validarDono(dono: unknown): Dono {
 }
 
 function validarSenha(senha: unknown): string {
-  if (typeof senha !== 'string' || senha.length < SENHA_MIN) {
-    throw new ErroApi(400, 'SENHA_CURTA', `A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`)
+  if (typeof senha !== 'string' || !senhaForte(senha)) {
+    throw new ErroApi(400, 'SENHA_FRACA', `A senha precisa ter pelo menos ${SENHA_MIN} caracteres, com letras e números.`)
   }
   if (senha.length > 200) throw new ErroApi(400, 'AUTH', 'senha longa demais')
   return senha
@@ -102,8 +132,8 @@ function validarSenha(senha: unknown): string {
 async function gravarSenha(env: Env, dono: Dono, senha: string): Promise<void> {
   const sal = crypto.getRandomValues(new Uint8Array(16))
   await env.DB.prepare(
-    `INSERT INTO credenciais (dono, sal, hash, falhas, bloqueado_ate, atualizado_em) VALUES (?, ?, ?, 0, NULL, ?)
-     ON CONFLICT (dono) DO UPDATE SET sal = excluded.sal, hash = excluded.hash, falhas = 0,
+    `INSERT INTO credenciais (dono, sal, hash, falhas, bloqueios, bloqueado_ate, atualizado_em) VALUES (?, ?, ?, 0, 0, NULL, ?)
+     ON CONFLICT (dono) DO UPDATE SET sal = excluded.sal, hash = excluded.hash, falhas = 0, bloqueios = 0,
        bloqueado_ate = NULL, atualizado_em = excluded.atualizado_em`,
   ).bind(dono, b64url(sal), await hashSenha(senha, sal), agoraIso()).run()
 }
@@ -117,29 +147,37 @@ export async function estado(env: Env): Promise<Record<Dono, boolean>> {
 
 export async function entrar(env: Env, corpo: { dono?: unknown; senha?: unknown }) {
   const dono = validarDono(corpo.dono)
-  const cred = await env.DB.prepare('SELECT sal, hash, falhas, bloqueado_ate FROM credenciais WHERE dono = ?')
-    .bind(dono).first<{ sal: string; hash: string; falhas: number; bloqueado_ate: string | null }>()
+  const cred = await env.DB.prepare('SELECT sal, hash, falhas, bloqueios, bloqueado_ate FROM credenciais WHERE dono = ?')
+    .bind(dono).first<{ sal: string; hash: string; falhas: number; bloqueios: number; bloqueado_ate: string | null }>()
 
   let criou = false
+  let forte = true
   if (!cred) {
     await gravarSenha(env, dono, validarSenha(corpo.senha))
     criou = true
   } else {
     if (cred.bloqueado_ate && new Date(cred.bloqueado_ate) > new Date()) {
-      throw new ErroApi(429, 'BLOQUEADO', `Muitas tentativas. Aguarde ${BLOQUEIO_MIN} minutos e tente de novo.`)
+      const faltam = Math.ceil((Date.parse(cred.bloqueado_ate) - Date.now()) / 60_000)
+      throw new ErroApi(429, 'BLOQUEADO', `Muitas tentativas. Aguarde ${faltam} min e tente de novo.`)
     }
     const senha = typeof corpo.senha === 'string' ? corpo.senha : ''
     if (!iguais(await hashSenha(senha, deB64url(cred.sal)), cred.hash)) {
       const falhas = cred.falhas + 1
-      const bloquear = falhas >= MAX_FALHAS
-      await env.DB.prepare('UPDATE credenciais SET falhas = ?, bloqueado_ate = ? WHERE dono = ?')
-        .bind(bloquear ? 0 : falhas, bloquear ? new Date(Date.now() + BLOQUEIO_MIN * 60_000).toISOString() : null, dono)
-        .run()
-      throw new ErroApi(401, 'SENHA', 'Senha incorreta. Tente novamente.')
+      if (falhas >= MAX_FALHAS) {
+        // cada bloqueio dura mais que o anterior
+        const minutos = BLOQUEIOS_MIN[Math.min(cred.bloqueios, BLOQUEIOS_MIN.length - 1)]
+        await env.DB.prepare('UPDATE credenciais SET falhas = 0, bloqueios = bloqueios + 1, bloqueado_ate = ? WHERE dono = ?')
+          .bind(new Date(Date.now() + minutos * 60_000).toISOString(), dono).run()
+        throw new ErroApi(429, 'BLOQUEADO', `Senha incorreta ${MAX_FALHAS} vezes. Perfil bloqueado por ${minutos} min.`)
+      }
+      await env.DB.prepare('UPDATE credenciais SET falhas = ? WHERE dono = ?').bind(falhas, dono).run()
+      throw new ErroApi(401, 'SENHA', `Senha incorreta. Restam ${MAX_FALHAS - falhas} tentativa${MAX_FALHAS - falhas === 1 ? '' : 's'}.`)
     }
-    if (cred.falhas > 0 || cred.bloqueado_ate) {
-      await env.DB.prepare('UPDATE credenciais SET falhas = 0, bloqueado_ate = NULL WHERE dono = ?').bind(dono).run()
+    if (cred.falhas > 0 || cred.bloqueios > 0 || cred.bloqueado_ate) {
+      await env.DB.prepare('UPDATE credenciais SET falhas = 0, bloqueios = 0, bloqueado_ate = NULL WHERE dono = ?').bind(dono).run()
     }
+    // senha certa, mas criada antes da regra atual: entra e e obrigado a trocar
+    forte = senhaForte(senha)
   }
 
   let perfil = await env.DB.prepare('SELECT id, nome FROM perfis WHERE dono = ?')
@@ -151,13 +189,15 @@ export async function entrar(env: Env, corpo: { dono?: unknown; senha?: unknown 
   }
 
   return {
-    token: await emitirToken(env, dono),
+    token: await emitirToken(env, dono, forte),
     criou,
+    senhaFraca: !forte,
     usuario: { id: perfil.id, dono, nome: perfil.nome, email: PADRAO[dono].email },
   }
 }
 
+/** Troca a senha e devolve um token novo, ja marcado como senha forte. */
 export async function trocarSenha(env: Env, dono: Dono, corpo: { nova?: unknown }) {
   await gravarSenha(env, dono, validarSenha(corpo.nova))
-  return { ok: true }
+  return { ok: true, token: await emitirToken(env, dono, true) }
 }

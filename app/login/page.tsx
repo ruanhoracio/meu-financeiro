@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/contexts/AuthContext'
-import { supabase } from '@/lib/supabase'
+import { supabase, senhaForte } from '@/lib/supabase'
 import { Eye, EyeOff, Lock, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react'
 import { DotPattern } from '@/components/ui/dot-pattern'
 
@@ -38,8 +38,8 @@ export default function LoginPage() {
       setError('Por favor, digite sua senha de acesso.')
       return
     }
-    if (criando && senhaInput.trim().length < 4) {
-      setError('A senha precisa ter pelo menos 4 caracteres.')
+    if (criando && !senhaForte(senhaInput.trim())) {
+      setError('A senha precisa ter pelo menos 8 caracteres, com letras e números.')
       return
     }
 
@@ -155,7 +155,7 @@ export default function LoginPage() {
               </h3>
               <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
                 {criando
-                  ? 'Primeiro acesso: a senha que você digitar agora passa a valer em todos os aparelhos.'
+                  ? 'Primeiro acesso: escolha uma senha com 8 ou mais caracteres, com letras e números. Ela vale em todos os aparelhos.'
                   : 'Proteção de acesso do perfil'}
               </p>
             </div>
