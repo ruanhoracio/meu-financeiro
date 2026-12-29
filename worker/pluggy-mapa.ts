@@ -49,6 +49,19 @@ export function linhaFatura(f: Json, contaId: string): unknown[] {
   return [f.id, contaId, f.dueDate, f.billClosingDate ?? null, f.totalAmount ?? 0, f.minimumPaymentAmount ?? null]
 }
 
+export const COLUNAS_INVESTIMENTO = [
+  'id', 'dono', 'tipo', 'saldo', 'bruto', 'aplicado', 'resgatavel', 'taxa', 'indexador', 'data', 'vencimento',
+]
+
+const centavos = (n: unknown): number | null => (typeof n === 'number' ? Math.round(n * 100) / 100 : null)
+
+export function linhaInvestimento(i: Json, dono: string): unknown[] {
+  return [
+    i.id, dono, i.subtype ?? i.type ?? null, centavos(i.balance) ?? 0, centavos(i.amount), i.amountOriginal ?? null,
+    centavos(i.amountWithdrawal), i.rate ?? null, i.rateType ?? null, i.purchaseDate ?? i.issueDate ?? null, i.dueDate ?? null,
+  ]
+}
+
 /** Grava varias linhas num comando so; o parametro e a lista em JSON. */
 export const sqlGravar = (tabela: string, colunas: string[]): string =>
   `INSERT OR REPLACE INTO ${tabela} (${colunas.join(', ')})

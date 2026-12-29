@@ -38,6 +38,7 @@ try {
   const so = (r, dono) => r.status === 200 && ids(r).length > 0 && r.c.data.contas.every(c => c.dono === dono)
   conferir('Ruan recebe so contas dele', so(banco, 'eu'), ids(banco).length)
   conferir('Karol recebe so contas dela', so(dela, 'esposa'), dela.status)
+  conferir('caixinhas: cada um so as suas', dela.c.data.investimentos?.length > 0 && so({ ...dela, c: { data: { contas: dela.c.data.investimentos } } }, 'esposa') && so({ ...banco, c: { data: { contas: banco.c.data.investimentos } } }, 'eu'), `${banco.c.data.investimentos?.length} / ${dela.c.data.investimentos?.length}`)
   conferir('nenhuma compra ou fatura cruzada', [...dela.c.data.cartao, ...dela.c.data.faturas].every(x => ids(dela).includes(x.conta_id)) && [...banco.c.data.cartao, ...banco.c.data.faturas].every(x => ids(banco).includes(x.conta_id)))
   const espiar = async (conta, token) => { const r = await req(`/api/banco/transacoes?mes=2026-12&conta=${conta}`, { token }); return r.status === 200 ? r.c.data.transacoes.length : -1 }
   for (const [quem, meu, dele, token] of [['Karol', dela, banco, criada.c.token], ['Ruan', banco, dela, eu]]) {
@@ -47,7 +48,7 @@ try {
     conferir(`${quem} le as proprias e nao le as do outro pelo id`, proprias > 0 && alheias === 0, `${proprias} / ${alheias}`)
   }
   conferir('sem login, banco fechado', (await req('/api/banco')).status === 401)
-  for (const t of ['pluggy_contas', 'pluggy_transacoes', 'pluggy_estado', 'credenciais', 'cofre_chave', 'cofre_itens']) {
+  for (const t of ['pluggy_contas', 'pluggy_transacoes', 'pluggy_investimentos', 'pluggy_estado', 'credenciais', 'cofre_chave', 'cofre_itens']) {
     conferir(`tabela ${t} fechada na API generica`, (await req('/api/db', { token: eu, corpo: { tabela: t, acao: 'select' } })).status === 404)
   }
 

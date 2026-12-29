@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import AppLayout from '@/components/layout/AppLayout'
 import CarrosselCartoes, { type CartaoDoCarrossel } from '@/components/banco/CarrosselCartoes'
+import Caixinhas from '@/components/banco/Caixinhas'
 import { DotPattern } from '@/components/ui/dot-pattern'
 import { useAuth } from '@/contexts/AuthContext'
 import { useHideValues } from '@/contexts/HideValuesContext'
@@ -251,6 +252,7 @@ export default function NubankPage() {
   const faturaAtiva = faturas.find(f => f.mes === (faturaSel ?? faturaAberta)) ?? null
 
   // ---- conta ----
+  const guardado = dados?.investimentos ? dados.investimentos.reduce((s, i) => s + i.saldo, 0) : null
   const movsMes = movsPorMes[mesSel] ?? null
   const semCaixinha = useMemo(() => (movsMes ?? []).filter(m => !ehCaixinha(m)), [movsMes])
   const transferencias = useMemo(() => semCaixinha.filter(ehTransferencia), [semCaixinha])
@@ -495,7 +497,10 @@ export default function NubankPage() {
                   {abaAtual === 'conta' ? (
                     <>
                       <Numero valor={contaBanco?.saldo ?? 0} oculto={hidden} />
-                      <p className="nb-nota"><CircleDot size={12} /> Não inclui o dinheiro guardado em caixinhas.</p>
+                      <p className="nb-nota">
+                        <CircleDot size={12} />
+                        {guardado === null ? 'Não inclui o dinheiro guardado em caixinhas.' : <>Fora daqui, tem mais {hidden ? 'R$ ••••' : brl(guardado)} em caixinhas.</>}
+                      </p>
                       <div className="nb-stats">
                         <div><small>Saíram em {nomeMes(mesSel).toLowerCase()}</small><b>{hidden ? 'R$ ••••' : brl(soma(semCaixinha, m => m.valor < 0))}</b></div>
                         <div><small>Entraram</small><b className="is-bom">{hidden ? 'R$ ••••' : brl(soma(semCaixinha, m => m.valor > 0))}</b></div>
@@ -516,6 +521,10 @@ export default function NubankPage() {
                     </>
                   )}
                 </section>
+
+                {abaAtual === 'conta' && dados.investimentos && (
+                  <Caixinhas itens={dados.investimentos} movs={movsMes} mes={mesSel} />
+                )}
 
                 {abaAtual === 'conta' && (
                   <section className="nb-card reveal" style={{ '--reveal-i': 1 } as React.CSSProperties}>

@@ -17,7 +17,8 @@
 import { ErroApi, agoraIso } from './esquema'
 import { lancarCartao } from './cartao'
 import {
-  COLUNAS_CONTA, COLUNAS_TRANSACAO, COLUNAS_FATURA, linhaConta, linhaTransacao, linhaFatura, sqlGravar,
+  COLUNAS_CONTA, COLUNAS_TRANSACAO, COLUNAS_FATURA, COLUNAS_INVESTIMENTO,
+  linhaConta, linhaTransacao, linhaFatura, linhaInvestimento, sqlGravar,
 } from './pluggy-mapa'
 
 const API = 'https://api.pluggy.ai'
@@ -149,6 +150,21 @@ async function sincronizarItem(env: Env, chave: string, itemId: string, dono: Do
   ])
 }
 
+/** Refaz a lista do que esta guardado (caixinhas); as ja resgatadas vem zeradas e ficam de fora. */
+async function sincronizarInvestimentos(env: Env, chave: string, itemId: string, dono: Dono): Promise<void> {
+  const ativos: Json[] = []
+  for (let pagina = 1, paginas = 1; pagina <= paginas; pagina++) {
+    const r = await pluggy(chave, `/investments?itemId=${itemId}&pageSize=500&page=${pagina}`)
+    ativos.push(...(r.results as Json[]).filter(i => i.balance > 0))
+    paginas = r.totalPages ?? 1
+  }
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM pluggy_investimentos WHERE dono = ?').bind(dono),
+    env.DB.prepare(sqlGravar('pluggy_investimentos', COLUNAS_INVESTIMENTO))
+      .bind(JSON.stringify(ativos.map(i => linhaInvestimento(i, dono)))),
+  ])
+}
+
 /**
  * Pergunta a Pluggy o estado de cada conexao e, se ela atualizou desde a
  * ultima vez, traz os dados. Barato: quando nada mudou e uma leitura por
@@ -169,11 +185,21 @@ export async function verificar(env: Env, so?: Dono): Promise<void> {
         await sincronizarItem(env, chave, itemId, dono)
         sincronizou = true
       }
+      // controle proprio: se so esta parte falhar, cartao e conta seguem em dia
+      // e ela tenta de novo no proximo ciclo
+      let investimentosEm = meu.investimentos_em ?? null
+      if (item.lastUpdatedAt && item.lastUpdatedAt !== investimentosEm) {
+        try {
+          await sincronizarInvestimentos(env, chave, itemId, dono)
+          investimentosEm = item.lastUpdatedAt
+        } catch (e) { console.error('investimentos', dono, e instanceof Error ? e.message : e) }
+      }
       await lancarCartao(env.DB, dono)
       await env.DB.batch(gravar(env.DB, comPrefixo(dono, {
         verificado_em: agoraIso(),
         item_status: item.status ?? null,
         proxima_leitura: item.nextAutoSyncAt ?? null,
+        investimentos_em: investimentosEm,
         erro: parada ? (item.error?.message ?? item.executionStatus ?? item.status) : null,
         ...(sincronizou ? { banco_atualizado_em: item.lastUpdatedAt, sincronizado_em: agoraIso() } : {}),
       })))
@@ -223,7 +249,7 @@ export async function apiBanco(request: Request, env: Env, rota: string, dono: D
   const metodo = request.method
 
   if (rota === '/api/banco' && metodo === 'GET') {
-    const [contas, faturas, cartao, est] = await Promise.all([
+    const [contas, faturas, cartao, investimentos, est] = await Promise.all([
       env.DB.prepare('SELECT * FROM pluggy_contas WHERE dono = ? ORDER BY tipo DESC').bind(dono).all(),
       env.DB.prepare(
         `SELECT f.* FROM pluggy_faturas f JOIN pluggy_contas c ON c.id = f.conta_id
@@ -234,9 +260,15 @@ export async function apiBanco(request: Request, env: Env, rota: string, dono: D
         `SELECT t.* FROM pluggy_transacoes t JOIN pluggy_contas c ON c.id = t.conta_id
          WHERE c.dono = ? AND c.tipo = 'CREDIT' AND t.data >= ? ORDER BY t.data DESC`,
       ).bind(dono, new Date(Date.now() - 75 * 86_400_000).toISOString().slice(0, 10)).all(),
+      env.DB.prepare('SELECT * FROM pluggy_investimentos WHERE dono = ? ORDER BY saldo DESC').bind(dono).all(),
       lerEstado(env.DB),
     ])
-    return { contas: contas.results, faturas: faturas.results, cartao: cartao.results, estado: resumoEstado(est, dono) }
+    return {
+      contas: contas.results, faturas: faturas.results, cartao: cartao.results,
+      // null = ainda nao lido; lista vazia = nada guardado
+      investimentos: doDono(est, dono).investimentos_em ? investimentos.results : null,
+      estado: resumoEstado(est, dono),
+    }
   }
 
   if (rota === '/api/banco/transacoes' && metodo === 'GET') {

@@ -35,6 +35,22 @@ export type Movimento = {
 
 export type Fatura = { id: string; vencimento: string; fechamento: string | null; total: number; minimo: number | null }
 
+/** Uma aplicacao ativa (caixinha). A Pluggy nao informa o nome que a pessoa deu. */
+export type Investimento = {
+  id: string
+  tipo: string | null
+  /** ja sem imposto */
+  saldo: number
+  bruto: number | null
+  aplicado: number | null
+  resgatavel: number | null
+  /** 120 = 120% do indexador */
+  taxa: number | null
+  indexador: string | null
+  data: string | null
+  vencimento: string | null
+}
+
 export type EstadoBanco = {
   /** quando o app copiou os dados da Pluggy pela ultima vez */
   sincronizadoEm: string | null
@@ -48,7 +64,7 @@ export type EstadoBanco = {
   erro: string | null
 }
 
-export type DadosBanco = { contas: ContaBanco[]; faturas: Fatura[]; cartao: Movimento[]; estado: EstadoBanco }
+export type DadosBanco = { contas: ContaBanco[]; faturas: Fatura[]; cartao: Movimento[]; investimentos: Investimento[] | null; estado: EstadoBanco }
 
 const CATEGORIAS: Record<string, string> = {
   'Shopping': 'Compras', 'Investments': 'Investimentos', 'Gas stations': 'Combustível', 'Groceries': 'Mercado',
